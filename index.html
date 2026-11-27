@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grupo CC | iPhones, MacBooks, AirPods, Camisolas e Ouro — Qualidade, Confiança, Bons Preços</title>
+  <meta name="description" content="Grupo CC — iPhones, MacBooks, AirPods, acessórios Apple, camisolas Representa o Teu Team e compra de ouro. Produto novo e usado, qualidade, confiança e bons preços." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('gc-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css?v=20261127b" />
+</head>
+<body data-page="home">
+
+  <!-- ══════════ CABEÇALHO FIXO ══════════ -->
+  <div class="site-header">
+    <div class="topbar">
+      <span>Envio gratuito em Portugal</span>
+      <span class="topbar-center">Até 10% em produtos selecionados — por tempo limitado</span>
+      <span class="topbar-right"><a href="#contactos">Contactos</a><a href="https://www.instagram.com/grupo_cc_oficial/" target="_blank" rel="noopener noreferrer">Instagram</a></span>
+    </div>
+
+    <header class="nav-wrap">
+      <nav class="nav" aria-label="Navegação principal">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html" class="active">Início</a></li>
+          <li><a href="catalogo.html">Catálogo</a></li>
+          <li><a href="ouro.html">Ouro</a></li>
+          <li><a href="team.html">Team</a></li>
+          <li><a href="#sobre">Sobre</a></li>
+          <li><a href="#contactos">Contactos</a></li>
+        </ul>
+
+        <a class="brand" href="index.html" aria-label="Grupo CC — página inicial">
+          <img class="brand-g" src="assets/logo-g.png" alt="" width="38" height="38" aria-hidden="true" />
+          <span class="brand-text"><strong>Grupo CC</strong></span>
+        </a>
+
+        <div class="nav-actions">
+          <button class="icon-btn" id="themeToggle" aria-label="Alternar modo claro/escuro" aria-pressed="false">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M19.4 4.6l-1.7 1.7M6.3 17.7l-1.7 1.7"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 14.5A8.5 8.5 0 0 1 9.5 3.6a8.5 8.5 0 1 0 10.9 10.9Z"/></svg>
+          </button>
+          <a class="btn btn-solid btn-sm hide-sm" href="#contactos">Falar connosco</a>
+          <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navLinks">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+        </div>
+      </nav>
+    </header>
+  </div>
+
+  <main>
+
+    <!-- ══════════ HERO ══════════ -->
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <span class="kicker">Grupo CC — Apple World</span>
+          <h1 class="display">Nova<br />Coleção</h1>
+          <p class="lead">iPhones, MacBooks, AirPods, acessórios e camisolas de clube. Produto novo e usado, verificado e com garantia — e compra de ouro com avaliação personalizada.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-solid" href="catalogo.html">Ver catálogo
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn-outline" href="ouro.html">Compra de ouro</a>
+          </div>
+          <div class="hero-trust">
+            <span>@grupo_cc_oficial</span>
+            <span class="trust-sep" aria-hidden="true"></span>
+            <span>Apple · Team · Ouro</span>
+          </div>
+        </div>
+
+        <div class="hero-stage reveal" aria-hidden="true">
+          <div class="hero-phones">
+            <img class="hero-device" src="assets/iphone-17-pro-max-trio.png" alt="" width="451" height="515" />
+          </div>
+          <p class="hero-caption">Novo e usado<br /><strong>Com garantia</strong></p>
+        </div>
+      </div>
+
+      <svg class="hero-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0,54 C260,96 520,10 760,28 C980,44 1200,86 1440,40 L1440,90 L0,90 Z" fill="var(--bg)"/></svg>
+    </section>
+
+    <!-- ══════════ TICKER ══════════ -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>iPhones</span><i>—</i><span>MacBooks</span><i>—</i><span>AirPods</span><i>—</i><span>Acessórios</span><i>—</i><span>Camisolas</span><i>—</i><span>Compra &amp; Venda</span><i>—</i><span>Compra &amp; Venda de Ouro</span><i>—</i>
+      </div>
+    </div>
+
+    <!-- ══════════ CATEGORIAS ══════════ -->
+    <section class="section" id="categorias">
+      <div class="container">
+        <div class="section-head row reveal">
+          <div>
+            <span class="kicker">Catálogo</span>
+            <h2 class="display-sm">Loja por categoria</h2>
+          </div>
+          <a class="see-more" href="catalogo.html">Ver tudo
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+
+        <div class="cat-grid">
+          <a class="cat-card reveal" href="catalogo.html?cat=iphones" style="--d:.0s">
+            <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.8"/><path d="M10.5 5h3"/></svg></span>
+            <h3>iPhones</h3>
+            <p>Dos mais recentes aos clássicos, novos e usados com garantia.</p>
+            <span class="cat-link">Ver iPhones <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+
+          <a class="cat-card reveal" href="catalogo.html?cat=macbooks" style="--d:.06s">
+            <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="10.5" rx="1.6"/><path d="M2.5 18.5h19"/></svg></span>
+            <h3>MacBooks</h3>
+            <p>Air e Pro com chips M — produtividade ao mais alto nível.</p>
+            <span class="cat-link">Ver MacBooks <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+
+          <a class="cat-card reveal" href="catalogo.html?cat=airpods" style="--d:.12s">
+            <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10a5 5 0 0 1 5-5 5 5 0 0 1 5 5v3a3 3 0 0 1-3 3h-1v4a2 2 0 0 1-4 0v-12"/></svg></span>
+            <h3>AirPods</h3>
+            <p>Som puro e liberdade total — Pro, 3.ª geração e mais.</p>
+            <span class="cat-link">Ver AirPods <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+
+          <a class="cat-card reveal" href="catalogo.html?cat=acessorios" style="--d:.18s">
+            <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M12 3v5M8 8h8l1.2 5.5a3.5 3.5 0 0 1-3.4 4.2h-3.6a3.5 3.5 0 0 1-3.4-4.2L8 8Z"/><path d="M12 17.7V21"/></svg></span>
+            <h3>Acessórios</h3>
+            <p>Capas, carregadores, cabos e tudo o que completa o conjunto.</p>
+            <span class="cat-link">Ver acessórios <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+
+          <a class="cat-card reveal" href="team.html" style="--d:.24s">
+            <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 5 5.5 3 9.5l2.8 1.4L7.2 8v11.5h9.6V8l1.4 2.9L21 9.5l-2-4L16 4a4 4 0 0 1-8 0Z"/></svg></span>
+            <h3>Representa o Teu Team</h3>
+            <p>Camisolas de clube, personalizações e kits infantis com tamanhos a confirmar.</p>
+            <span class="cat-link">Ver Team <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+
+          <a class="cat-card reveal" href="ouro.html" style="--d:.30s">
+            <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v8M9.5 10.5h3.2a1.3 1.3 0 1 1 0 2.6H9.5m0 0h3.5a1.4 1.4 0 1 1 0 2.8H9.5"/></svg></span>
+            <h3>Compra de Ouro</h3>
+            <p>Envia os dados da tua peça e recebe uma cotação rápida pelo WhatsApp.</p>
+            <span class="cat-link">Pedir cotação <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ PORQUÊ A GRUPO CC ══════════ -->
+    <section class="section section-alt" id="sobre">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Porquê a Grupo CC</span>
+          <h2 class="display-sm">Qualidade · Confiança · Bons preços</h2>
+        </div>
+
+        <div class="pillars">
+          <div class="pillar reveal" style="--d:0s">
+            <span class="pillar-num">01</span>
+            <h3>Qualidade verificada</h3>
+            <p>Cada equipamento usado é testado e revisto antes de chegar à montra — bateria, ecrã, Face ID, tudo.</p>
+          </div>
+          <div class="pillar reveal" style="--d:.06s">
+            <span class="pillar-num">02</span>
+            <h3>Confiança de verdade</h3>
+            <p>Histórias reais de clientes, unboxings e recomendações — acompanha tudo no nosso Instagram.</p>
+          </div>
+          <div class="pillar reveal" style="--d:.12s">
+            <span class="pillar-num">03</span>
+            <h3>Bons preços, sempre</h3>
+            <p>Avaliamos o teu equipamento e descontamos na compra. Compramos, vendemos e aceitamos permuta.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ INSTAGRAM ══════════ -->
+    <section class="section">
+      <div class="container">
+        <div class="insta-band reveal">
+          <div class="insta-copy">
+            <span class="kicker kicker-light">Instagram</span>
+            <h2 class="display-sm">Vê a montra real, todos os dias</h2>
+            <p>Encomendas, unboxings, recomendações e equipamento em destaque — tudo atualizado no @grupo_cc_oficial.</p>
+            <div class="insta-chips">
+              <span>iPhones vendidos</span><span>MacBook vendido</span><span>AirPods vendidos</span><span>Unboxing</span><span>Recomendações</span><span>Parcerias</span>
+            </div>
+            <a class="btn btn-light" href="https://www.instagram.com/grupo_cc_oficial/" target="_blank" rel="noopener noreferrer">Seguir no Instagram
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+          </div>
+          <div class="insta-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ CONTACTOS ══════════ -->
+    <section class="section" id="contactos">
+      <div class="container contact-grid">
+        <div class="contact-info reveal">
+          <span class="kicker">Contactos</span>
+          <h2 class="display-sm">Passa pela loja<br />ou fala connosco</h2>
+          <ul class="contact-list">
+            <li><span class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><strong>Morada</strong><br /><span class="contact-address" id="contactAddress">Rua da Samba, defronte a Administração<br />Luanda, Angola</span></span></li>
+            <li><span class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg></span><span><strong>WhatsApp / Telefone</strong><br /><a id="contactWhatsapp" href="https://wa.me/244938109774" target="_blank" rel="noopener noreferrer">+244 938 109 774</a> · <a id="contactPhone" href="tel:+244941569610">+244 941 569 610</a></span></li>
+            <li><span class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg></span><span><strong>Instagram</strong><br /><a href="https://www.instagram.com/grupo_cc_oficial/" target="_blank" rel="noopener noreferrer">@grupo_cc_oficial</a> · <a href="https://www.instagram.com/representaoteuteam/" target="_blank" rel="noopener noreferrer">@representaoteuteam</a></span></li>
+          </ul>
+        </div>
+
+        <form class="contact-form reveal" id="contactForm" style="--d:.08s" novalidate>
+          <h3>Pede um orçamento</h3>
+          <p class="muted">Respondemos o mais rápido possível.</p>
+          <div class="field-row">
+            <label class="field"><span>Nome</span><input type="text" name="nome" placeholder="O teu nome" required /></label>
+            <label class="field"><span>Contacto</span><input type="text" name="contacto" placeholder="Telefone ou email" required /></label>
+          </div>
+          <label class="field"><span>O que procuras?</span>
+            <select name="assunto">
+              <option>iPhone</option><option>MacBook</option><option>AirPods</option><option>Acessório</option><option>Quero vender o meu equipamento</option><option>Outro assunto</option>
+            </select>
+          </label>
+          <label class="field"><span>Mensagem</span><textarea name="mensagem" rows="3" placeholder="Ex.: Procuro um iPhone 15 Pro de 256 GB, estado como novo…" required></textarea></label>
+          <button type="submit" class="btn btn-solid btn-block">Enviar pedido</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════ FOOTER ══════════ -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand brand-footer" href="index.html">
+          <img class="brand-full" src="assets/logo-grupo-cc.png" alt="Grupo CC — Tecnologia, Roupas &amp; Cosméticos" width="472" height="380" />
+        </a>
+        <p class="muted">iPhones · MacBooks · AirPods · Acessórios · Camisolas<br />Compra &amp; Venda · Compra de Ouro</p>
+      </div>
+      <nav aria-label="Links rápidos">
+        <h4>Explorar</h4>
+        <ul><li><a href="index.html">Início</a></li><li><a href="catalogo.html">Catálogo</a></li><li><a href="ouro.html">Compra de Ouro</a></li><li><a href="team.html">Team</a></li><li><a href="#sobre">Sobre</a></li><li><a href="#contactos">Contactos</a></li></ul>
+      </nav>
+      <nav aria-label="Redes sociais">
+        <h4>Social</h4>
+        <ul>
+          <li><a href="https://www.instagram.com/grupo_cc_oficial/" target="_blank" rel="noopener noreferrer">Instagram — @grupo_cc_oficial</a></li>
+          <li><a href="https://www.instagram.com/representaoteuteam/" target="_blank" rel="noopener noreferrer">Team — @representaoteuteam</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bar"><div class="container"><span>© <span id="year">2026</span> Grupo CC. Todos os direitos reservados.</span><span>Feito com dedicação em Portugal</span></div></div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/store.js?v=20261127a"></script>
+  <script src="js/main.js?v=20261127f"></script>
+</body>
+</html>

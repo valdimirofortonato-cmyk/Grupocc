@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo | Grupo CC — iPhones, MacBooks, AirPods, Acessórios e Camisolas</title>
+  <meta name="description" content="Montra da Grupo CC: iPhones, MacBooks, AirPods, acessórios Apple e camisolas de clubes, novos e usados, com garantia e bons preços." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('gc-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css?v=20261127b" />
+</head>
+<body data-page="catalogo">
+
+  <!-- ══════════ CABEÇALHO FIXO ══════════ -->
+  <div class="site-header">
+    <div class="topbar">
+      <span>Envio gratuito em Portugal</span>
+      <span class="topbar-center">Até 10% em produtos selecionados — por tempo limitado</span>
+      <span class="topbar-right"><a href="index.html#contactos">Contactos</a><a href="https://www.instagram.com/grupo_cc_oficial/" target="_blank" rel="noopener noreferrer">Instagram</a></span>
+    </div>
+
+    <header class="nav-wrap">
+      <nav class="nav" aria-label="Navegação principal">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Início</a></li>
+          <li><a href="catalogo.html" class="active">Catálogo</a></li>
+          <li><a href="ouro.html">Ouro</a></li>
+          <li><a href="team.html">Team</a></li>
+          <li><a href="index.html#sobre">Sobre</a></li>
+          <li><a href="index.html#contactos">Contactos</a></li>
+        </ul>
+
+        <a class="brand" href="index.html" aria-label="Grupo CC — página inicial">
+          <img class="brand-g" src="assets/logo-g.png" alt="" width="38" height="38" aria-hidden="true" />
+          <span class="brand-text"><strong>Grupo CC</strong></span>
+        </a>
+
+        <div class="nav-actions">
+          <button class="icon-btn" id="themeToggle" aria-label="Alternar modo claro/escuro" aria-pressed="false">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M19.4 4.6l-1.7 1.7M6.3 17.7l-1.7 1.7"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 14.5A8.5 8.5 0 0 1 9.5 3.6a8.5 8.5 0 1 0 10.9 10.9Z"/></svg>
+          </button>
+          <a class="btn btn-solid btn-sm hide-sm" href="index.html#contactos">Falar connosco</a>
+          <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navLinks">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+        </div>
+      </nav>
+    </header>
+  </div>
+
+  <main class="page-pad">
+    <div class="container">
+
+      <!-- ══════════ CABEÇALHO DO CATÁLOGO ══════════ -->
+      <div class="page-head reveal">
+        <span class="kicker">Montra</span>
+        <h1 class="display-sm">Catálogo Grupo CC</h1>
+        <p class="muted">Produto novo e usado, verificado e com garantia. Preços de exemplo em Kz — confirma a disponibilidade connosco.</p>
+      </div>
+
+      <!-- ══════════ BARRA DE FERRAMENTAS ══════════ -->
+      <div class="toolbar reveal" style="--d:.06s">
+        <label class="search">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <input type="search" id="searchInput" placeholder="Procurar produto…" aria-label="Procurar produto" autocomplete="off" />
+        </label>
+        <div class="chips" id="categoryChips" role="group" aria-label="Filtrar por categoria">
+          <button class="chip-filter active" data-cat="all">Todos</button>
+          <button class="chip-filter" data-cat="iphones">iPhones</button>
+          <button class="chip-filter" data-cat="macbooks">MacBooks</button>
+          <button class="chip-filter" data-cat="airpods">AirPods</button>
+          <button class="chip-filter" data-cat="acessorios">Acessórios</button>
+          <button class="chip-filter" data-cat="team">Team</button>
+        </div>
+        <span class="result-count" id="resultCount" aria-live="polite"></span>
+      </div>
+
+      <!-- ══════════ MONTRA / EXPLORAR (visível sem filtros) ══════════ -->
+      <div class="catalog-discover" id="catalogDiscover">
+        <!-- DESTAQUE / NOVIDADES -->
+        <section class="featured-carousel reveal" id="novidades" aria-roledescription="carrossel" aria-label="Novidades da loja" style="--d:.1s">
+          <div class="fc-head">
+            <div>
+              <span class="kicker">Novidades</span>
+              <h2 class="display-sm">Novidade em loja</h2>
+            </div>
+          </div>
+          <div class="fc-viewport" id="noveltiesViewport">
+            <div class="fc-track" id="noveltiesTrack" role="group" tabindex="0" aria-label="Carrossel automático de novidades. Usa as setas esquerda e direita."></div>
+          </div>
+          <div class="fc-footer">
+            <div class="fc-dots" id="noveltiesDots" role="group" aria-label="Escolher novidade"></div>
+            <span class="fc-count" id="noveltiesCount" aria-hidden="true">01 / 06</span>
+          </div>
+        </section>
+
+        <!-- CARROSSEIS 3D POR CATEGORIA -->
+        <section class="section-carousels" id="explorar" aria-label="Explorar por categoria">
+          <div class="section-head row reveal" id="exploreHead" style="margin-bottom:1.4rem">
+            <div>
+              <span class="kicker">Explorar</span>
+              <h2 class="display-sm">Vitrinas por categoria</h2>
+            </div>
+          </div>
+          <div id="carouselMount"></div>
+        </section>
+      </div>
+
+      <!-- ══════════ RESULTADOS (logo abaixo da barra quando há filtro) ══════════ -->
+      <div class="results-head" id="resultsHead">
+        <h2 class="display-sm" id="resultsTitle">Todos os produtos</h2>
+        <a class="team-ig-link" id="teamInstagram" href="https://www.instagram.com/representaoteuteam/" target="_blank" rel="noopener noreferrer" hidden>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>
+          @representaoteuteam no Instagram
+        </a>
+      </div>
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+
+      <!-- Estado vazio -->
+      <div class="empty-state" id="emptyState" hidden>
+        <span class="empty-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/><path d="M8.5 11h5"/></svg></span>
+        <h2>Nada encontrado</h2>
+        <p>Não há produtos para «<span id="emptyQuery"></span>». Tenta outra palavra ou limpa os filtros.</p>
+        <button class="btn btn-outline" id="clearFilters">Limpar filtros</button>
+      </div>
+
+      <p class="fine-print">Preços em Kz com IVA incluído · Garantia conforme o tipo de produto · Disponibilidade sujeita a confirmação · Produtos usados devidamente verificados.</p>
+    </div>
+  </main>
+
+  <!-- ══════════ FOOTER ══════════ -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand brand-footer" href="index.html">
+          <img class="brand-full" src="assets/logo-grupo-cc.png" alt="Grupo CC — Tecnologia, Roupas &amp; Cosméticos" width="472" height="380" />
+        </a>
+        <p class="muted">iPhones · MacBooks · AirPods · Acessórios<br />Qualidade | Confiança | Bons preços</p>
+      </div>
+      <nav aria-label="Links rápidos">
+        <h4>Explorar</h4>
+        <ul><li><a href="index.html">Início</a></li><li><a href="catalogo.html">Catálogo</a></li><li><a href="ouro.html">Compra de Ouro</a></li><li><a href="team.html">Team</a></li><li><a href="index.html#sobre">Sobre</a></li><li><a href="index.html#contactos">Contactos</a></li></ul>
+      </nav>
+      <nav aria-label="Redes sociais">
+        <h4>Social</h4>
+        <ul>
+          <li><a href="https://www.instagram.com/grupo_cc_oficial/" target="_blank" rel="noopener noreferrer">Instagram — @grupo_cc_oficial</a></li>
+          <li><a href="https://www.instagram.com/representaoteuteam/" target="_blank" rel="noopener noreferrer">Team — @representaoteuteam</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bar"><div class="container"><span>© <span id="year">2026</span> Grupo CC. Todos os direitos reservados.</span><span>Feito com dedicação em Portugal</span></div></div>
+  </footer>
+
+  <!-- ══════════ DETALHE DO PRODUTO ══════════ -->
+  <div class="pd-overlay" id="productModal" hidden>
+    <div class="pd-shell" role="dialog" aria-modal="true" aria-labelledby="pdTitle" aria-describedby="pdDesc">
+      <button class="pd-close" id="pdClose" type="button" aria-label="Fechar detalhes">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+
+      <div class="pd-panel">
+        <div class="pd-visual">
+          <span class="badge badge-novo" id="pdBadge">Novo</span>
+          <div class="pd-art" id="pdArt" aria-hidden="true"></div>
+        </div>
+
+        <div class="pd-body">
+          <span class="pd-kicker" id="pdCat">iPhone · Grupo CC</span>
+          <h2 class="pd-title" id="pdTitle">Produto</h2>
+          <span class="pd-condition" id="pdCondition">Novo</span>
+
+          <div class="pd-price-row">
+            <strong class="pd-price" id="pdPrice">—</strong>
+            <span class="pd-price-note">IVA incluído · preço em Kz sujeito a confirmação</span>
+          </div>
+
+          <ul class="pd-features" id="pdFeatures"></ul>
+          <p class="pd-desc" id="pdDesc"></p>
+
+          <div class="pd-actions">
+            <a class="pd-wa" id="pdWhatsapp" href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+              Comprar no WhatsApp
+            </a>
+            <a class="pd-ask" id="pdAsk" href="#" target="_blank" rel="noopener noreferrer">Perguntar disponibilidade</a>
+            <a class="pd-ask" id="pdInstagram" href="https://www.instagram.com/representaoteuteam/" target="_blank" rel="noopener noreferrer" hidden>Ver @representaoteuteam no Instagram</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/store.js?v=20261127a"></script>
+  <script src="js/main.js?v=20261127f"></script>
+</body>
+</html>

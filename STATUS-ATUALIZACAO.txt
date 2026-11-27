@@ -1,0 +1,67 @@
+# Grupo CC — Site Atualizado (Resumo)
+
+## Ficheiros modificados / criados
+
+### Novos ficheiros
+- `d:\projetos\grupo-cc\ouro.html` — nova página «Compra de Ouro»
+- `d:\projetos\grupo-cc\js\ouro.js` — formulário de cotação que envia por WhatsApp
+- `d:\projetos\grupo-cc\js\store.js` — camada de dados local (`localStorage`)
+- `d:\projetos\grupo-cc\css\admin.css` — estilos do painel de administração
+- `d:\projetos\grupo-cc\js\admin.js` — lógica do painel (login, CRUD, pedidos, visibilidade)
+- `d:\projetos\grupo-cc\admin.html` — interface do painel de administração
+
+### Ficheiros alterados
+- `d:\projetos\grupo-cc\index.html` — morada fixada, link Ouro no menu, `store.js` + `data-page`
+- `d:\projetos\grupo-cc\catalogo.html` — link Ouro, `store.js` + `data-page`
+- `d:\projetos\grupo-cc\team.html` — link Ouro, `store.js` + `data-page`
+- `d:\projetos\grupo-cc\js\main.js` — integração `GCStore`, contactos dinâmicos, três cliques no logótipo → admin, pedido no formulário de contacto
+- `d:\projetos\grupo-cc\js\ouro.js` — formulário com salvamento no `localStorage` + mensagem WhatsApp preenchida
+- `d:\projetos\grupo-cc\css\style.css` — variáveis `--gold`/`--gold-bright`/`--gold-line`; ajuste `.contact-address`; remoção do `?v=20261119i` em favor de `?v=20261127b`
+- `d:\projetos\grupo-cc\README.md` — documentação atualizada (aba Ouro, painel, contactos, visibilidade)
+
+## Funcionalidades entregues
+
+### Página Ouro (`ouro.html`)
+- Hero «O teu ouro vale mais.»
+- Contactos: WhatsApp **+244 938 109 774** e telefone **+244 941 569 610**
+- Formulário: tipo de peça, quilates, peso (g), contacto → abre WhatsApp com mensagem preenchida
+- Aviso de avaliação presencial
+- Secção «Como funciona» com 3 passos
+
+### Painel de administração (`admin.html`)
+- Login demonstração local (nome/palavra-passe guardados no browser)
+- Painéis: Visão geral, Produtos, Novidades, Contactos, Visibilidade, Utilizadores, Pedidos
+- Três cliques no logótipo do cabeçalho abrem o painel
+- Guardar contactos (WhatsApp, telefone, morada) — aplicados nas páginas ao recarregar
+- Mostrar/ocultar páginas no menu (Catálogo, Ouro, Team, Contactos)
+- Gestão de utilizadores (criar/alterar/password/apagar — só admin)
+- Pedidos dos formulários (contacto, ouro, produto) com ler/non lidos e apagar
+- Adicionar/editar/apagar produtos e novidades (com visualização SVG/imagem)
+- Repôr catálogo original (apaga alterações `localStorage`)
+
+### Integração com o site
+- `store.js` lê/grava produtos, novidades, contactos, visibilidade no `localStorage`
+- `main.js` aplica os contactos e visibilidade nas páginas automaticamente
+- Todas as páginas HTML agora têm `<script src="js/store.js">` e `data-page="..."` no `<body>`
+- Contactos centralizados: aparecem no header/footer e nos botões do ouro
+
+## Contactos (valores iniciais)
+- **WhatsApp:** +244 938 109 774 (link `https://wa.me/244938109774`)
+- **Telefone:** +244 941 569 610 (link `tel:+244941569610`)
+- **Morada:** Rua da Samba, defronte a Administração / Luanda, Angola
+
+## Novidade em destaque
+- Substituído o iPhone 18 Pro pela imagem `assets/produtos/iphone-17-pro.png` (736×736)
+- Nome alterado de «iPhone 18 Pro» para **iPhone 17 Pro**; spec: **256 GB · 6,3"**
+
+## Observações importantes
+- O site é **100% estático** — não precisa de servidor, PHP ou backend. Abre qualquer browser clicando em `index.html`.
+- O painel de administração usa apenas `localStorage`/`sessionStorage` — é uma **demonstração local**. Não é um sistema de segurança real. Qualquer pessoa com acesso ao browser pode ver/alterar os dados. Para produção com segurança real seria necessário um backend (Node.js, Supabase, Netlify Functions, etc.).
+- Os dados ficam no browser do usuário. Se limpar o `localStorage` (ou usar um navegador novo), os dados voltam aos valores padrão.
+- As credenciais de login são definidas no primeiro acesso ao painel (`admin.html`). O aviso avisa que não usar palavra-passe real.
+
+## Como testar
+1. Abrir `d:\projetos\grupo-cc\index.html` no browser → ver o site completo com a nova morada e o link Ouro no menu
+2. Clicar em **Ouro** no menu → abrir `ouro.html` → preencher o formulário e verificar que o WhatsApp abre com a mensagem preenchida
+3. Abrir `admin.html` → primeira vez pede para criar o administrador; depois login com nome/palavra-passe
+4. No painel, testar: adicionar um produto, guardar contactos, esconder o Catálogo no menu, verificar que ao recarregar o index o catálogo desaparece do menu

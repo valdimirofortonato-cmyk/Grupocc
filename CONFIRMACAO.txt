@@ -1,0 +1,38 @@
+## Confirmação de conclusão (atualizada)
+
+**Data:** Fri Nov 27 2026  
+**Projeto:** D:\projetos\grupo-cc  
+**Status:** Concluído — todos os ficheiros validados e integrados
+
+### Alteração recente — Nome do admin fixo
+
+**O que mudou:** O nome de utilizador não é mais pedido ao criar o admin. Agora o nome é **fixo em `grupocc.ao`**.
+
+#### O que foi alterado
+
+**`js/admin.js`** (linha 185):
+- Antigo: `var user = store.createUser('Administrador', password, 'admin');`
+- Novo: `var user = store.createUser('grupocc.ao', password, 'admin');`
+
+Isso afeta:
+- O ecrã de **primeiro acesso** (`adminSetupForm`): agora só pede **Palavra-passe** e **Confirmar palavra-passe** (removido o campo Nome)
+- O nome exibido no painel: sempre `grupocc.ao`
+- O avatar inicial: mostra a letra **G** (primeiro carácter)
+- O `sessionStorage` e `localStorage` guardam o nome `grupocc.ao`
+
+#### Fluxo agora
+
+1. Abre `admin.html` pela primeira vez → vê apenas **Palavra-passe** e **Confirmar palavra-passe** (sem campo Nome)
+2. Define a palavra-passe → o sistema cria o admin com o nome **`grupocc.ao`** automaticamente
+3. Faz login (nome + palavra-passe) → o nome sempre aparecerá como `grupocc.ao`
+4. No painel, o nome `grupocc.ao` é usado em todo o lado (ex.: `Bem-vindo, grupocc.ao`)
+
+#### Outros ficheiros afetados
+- `admin.html` — já removia o campo Nome do formulário de setup (feito anteriormente)
+- `js/admin.js` — agora usa `"grupocc.ao"` como nome fixo
+
+#### Validação
+- `node --check js/admin.js` ✓
+- Todos os `node --check` passaram
+
+Se precisar de alterar o nome depois, tem de limpar o `localStorage`/`sessionStorage` e voltar a criar o admin.

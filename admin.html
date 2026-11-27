@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Administração | Grupo CC</title>
+  <meta name="description" content="Painel de administração local da Grupo CC." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('gc-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css?v=20261127d" />
+  <link rel="stylesheet" href="css/admin.css?v=20261127b" />
+</head>
+<body class="admin-page" data-page="admin">
+
+  <header class="admin-header">
+    <div class="admin-header-inner">
+      <a class="brand admin-brand" href="index.html" aria-label="Grupo CC — voltar ao site">
+        <img class="brand-g" src="assets/logo-g.png" alt="" width="38" height="38" aria-hidden="true" />
+        <span class="brand-text"><strong>Grupo CC</strong></span>
+      </a>
+
+      <div class="admin-header-actions">
+        <span class="admin-demo-badge">Demonstração local</span>
+        <a class="btn btn-outline btn-sm" href="index.html">Ver site</a>
+        <button class="icon-btn" id="themeToggle" aria-label="Alternar modo claro/escuro" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M19.4 4.6l-1.7 1.7M6.3 17.7l-1.7 1.7"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 14.5A8.5 8.5 0 0 1 9.5 3.6a8.5 8.5 0 1 0 10.9 10.9Z"/></svg>
+        </button>
+        <button class="btn btn-solid btn-sm" id="adminLogout" type="button" hidden>Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+
+    <!-- ══════════ LOGIN / PRIMEIRO ACESSO ══════════ -->
+    <section class="admin-auth" id="adminAuth">
+      <div class="admin-auth-card">
+        <span class="kicker">Acesso reservado</span>
+        <h1 class="display-sm" id="authTitle">Painel de administração</h1>
+        <p class="muted" id="authIntro">Entra com o teu nome e palavra-passe.</p>
+
+        <form class="admin-form" id="adminLoginForm" novalidate>
+          <label class="field"><span>Nome</span><input type="text" name="name" autocomplete="username" required /></label>
+          <label class="field"><span>Palavra-passe</span><input type="password" name="password" autocomplete="current-password" required /></label>
+          <p class="admin-error" id="loginError" role="alert" hidden></p>
+          <button class="btn btn-solid btn-block" type="submit">Entrar</button>
+        </form>
+
+        <form class="admin-form" id="adminSetupForm" novalidate hidden>
+          <p class="admin-note">Ainda não existe administrador neste browser. Cria o primeiro acesso.</p>
+          <label class="field"><span>Palavra-passe</span><input type="password" name="password" autocomplete="new-password" minlength="6" required /></label>
+          <label class="field"><span>Confirmar palavra-passe</span><input type="password" name="confirm" autocomplete="new-password" minlength="6" required /></label>
+          <p class="admin-error" id="setupError" role="alert" hidden></p>
+          <button class="btn btn-solid btn-block" type="submit">Criar administrador</button>
+        </form>
+
+        <div class="admin-warning">
+          <strong>Demonstração local.</strong> O login e os dados ficam guardados apenas neste browser e não protegem o site publicamente. Não uses uma palavra-passe real.
+        </div>
+        <button class="admin-link-btn" id="resetDemo" type="button">Repor demonstração</button>
+      </div>
+    </section>
+
+    <!-- ══════════ DASHBOARD ══════════ -->
+    <section class="admin-dashboard" id="adminDashboard" hidden>
+      <aside class="admin-side">
+        <div class="admin-user">
+          <span class="admin-avatar" id="adminInitial">A</span>
+          <div class="admin-user-info">
+            <strong id="adminName">Administrador</strong>
+            <span id="adminRole">Proprietário</span>
+          </div>
+        </div>
+
+        <nav class="admin-tabs" id="adminTabs" aria-label="Secções do painel">
+          <button class="admin-tab active" type="button" data-panel="overview">Visão geral</button>
+          <button class="admin-tab" type="button" data-panel="products">Produtos</button>
+          <button class="admin-tab" type="button" data-panel="novelties">Novidades</button>
+          <button class="admin-tab" type="button" data-panel="contacts">Contactos</button>
+          <button class="admin-tab" type="button" data-panel="visibility">Visibilidade</button>
+          <button class="admin-tab" type="button" data-panel="users">Utilizadores</button>
+          <button class="admin-tab" type="button" data-panel="orders">Pedidos <span class="admin-badge" id="ordersBadge">0</span></button>
+        </nav>
+
+        <button class="admin-link-btn admin-side-logout" id="adminLogout2" type="button">Terminar sessão</button>
+      </aside>
+
+      <div class="admin-content">
+
+        <!-- VISÃO GERAL -->
+        <section class="admin-panel active" id="panel-overview">
+          <div class="admin-panel-head">
+            <div>
+              <span class="kicker">Resumo</span>
+              <h2 class="display-sm">Visão geral</h2>
+            </div>
+            <a class="btn btn-outline btn-sm" href="index.html">Ver site</a>
+          </div>
+
+          <div class="admin-stats" id="adminStats"></div>
+
+          <div class="admin-two-col">
+            <div class="admin-card">
+              <div class="admin-card-head">
+                <h3>Últimos pedidos</h3>
+                <button class="admin-link-btn" type="button" data-goto="orders">Ver todos</button>
+              </div>
+              <div class="admin-orders-mini" id="overviewOrders"></div>
+            </div>
+            <div class="admin-card">
+              <h3>Ações rápidas</h3>
+              <div class="admin-quick">
+                <button class="btn btn-solid btn-sm" type="button" data-action="add-product">Adicionar produto</button>
+                <button class="btn btn-outline btn-sm" type="button" data-action="add-novelty">Adicionar novidade</button>
+                <button class="btn btn-outline btn-sm" type="button" data-goto="contacts">Editar contactos</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PRODUTOS -->
+        <section class="admin-panel" id="panel-products">
+          <div class="admin-panel-head">
+            <div>
+              <span class="kicker">Catálogo</span>
+              <h2 class="display-sm">Produtos</h2>
+            </div>
+            <div class="admin-actions">
+              <button class="btn btn-solid btn-sm" type="button" data-action="add-product">Adicionar produto</button>
+              <button class="admin-link-btn" type="button" id="resetCatalog">Repor catálogo original</button>
+            </div>
+          </div>
+          <div class="admin-card admin-table-card">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estado</th><th>Ações</th></tr></thead>
+                <tbody id="productsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- NOVIDADES -->
+        <section class="admin-panel" id="panel-novelties">
+          <div class="admin-panel-head">
+            <div>
+              <span class="kicker">Montra</span>
+              <h2 class="display-sm">Novidades</h2>
+            </div>
+            <div class="admin-actions">
+              <button class="btn btn-solid btn-sm" type="button" data-action="add-novelty">Adicionar novidade</button>
+            </div>
+          </div>
+          <p class="admin-hint">O primeiro item é o que aparece de frente no carrossel «Novidade em loja».</p>
+          <div class="admin-card admin-table-card">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>#</th><th>Novidade</th><th>Preço</th><th>Ações</th></tr></thead>
+                <tbody id="noveltiesTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONTACTOS -->
+        <section class="admin-panel" id="panel-contacts">
+          <div class="admin-panel-head">
+            <div>
+              <span class="kicker">Site</span>
+              <h2 class="display-sm">Contactos</h2>
+            </div>
+          </div>
+          <form class="admin-card admin-form" id="contactsForm" novalidate>
+            <label class="field"><span>WhatsApp (com indicativo)</span><input type="text" name="whatsapp" placeholder="244938109774" /></label>
+            <label class="field"><span>Telefone</span><input type="text" name="phone" placeholder="244941569610" /></label>
+            <label class="field"><span>Morada</span><textarea name="address" rows="3" placeholder="Rua da Samba, defronte a Administração&#10;Luanda, Angola"></textarea></label>
+            <div class="admin-form-actions">
+              <button class="btn btn-solid" type="submit">Guardar contactos</button>
+            </div>
+            <p class="admin-hint">Os contactos são aplicados nas páginas do site neste browser. Recarrega o site para veres as alterações.</p>
+          </form>
+        </section>
+
+        <!-- VISIBILIDADE -->
+        <section class="admin-panel" id="panel-visibility">
+          <div class="admin-panel-head">
+            <div>
+              <span class="kicker">Site</span>
+              <h2 class="display-sm">Visibilidade</h2>
+            </div>
+          </div>
+          <form class="admin-card admin-form" id="visibilityForm">
+            <p class="admin-hint">Mostra ou oculta páginas no menu e bloqueia o conteúdo da página correspondente.</p>
+            <div class="admin-switches">
+              <label class="admin-switch"><input type="checkbox" name="catalogo" /><span class="admin-switch-ui" aria-hidden="true"></span><span><strong>Catálogo</strong><small>Montra de produtos</small></span></label>
+              <label class="admin-switch"><input type="checkbox" name="ouro" /><span class="admin-switch-ui" aria-hidden="true"></span><span><strong>Compra de Ouro</strong><small>Página de cotação</small></span></label>
+              <label class="admin-switch"><input type="checkbox" name="team" /><span class="admin-switch-ui" aria-hidden="true"></span><span><strong>Team</strong><small>Camisolas de clubes</small></span></label>
+              <label class="admin-switch"><input type="checkbox" name="contactos" /><span class="admin-switch-ui" aria-hidden="true"></span><span><strong>Contactos</strong><small>Secção de contactos da página inicial</small></span></label>
+            </div>
+            <div class="admin-form-actions">
+              <button class="btn btn-solid" type="submit">Guardar visibilidade</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- UTILIZADORES -->
+        <section class="admin-panel" id="panel-users">
+          <div class="admin-panel-head">
+            <div>
+              <span class="kicker">Acessos</span>
+              <h2 class="display-sm">Utilizadores</h2>
+            </div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>Nome</th><th>Função</th><th>Criado</th><th>Ações</th></tr></thead>
+                <tbody id="usersTable"></tbody>
+              </table>
+            </div>
+          </div>
+          <form class="admin-card admin-form" id="userForm" novalidate>
+            <h3>Adicionar utilizador</h3>
+            <div class="field-row">
+              <label class="field"><span>Nome</span><input type="text" name="name" autocomplete="off" required /></label>
+              <label class="field"><span>Palavra-passe</span><input type="password" name="password" autocomplete="new-password" minlength="6" required /></label>
+            </div>
+            <label class="field"><span>Função</span>
+              <select name="role"><option value="editor">Editor</option><option value="admin">Administrador</option></select>
+            </label>
+            <p class="admin-error" id="userError" role="alert" hidden></p>
+            <div class="admin-form-actions">
+              <button class="btn btn-solid" type="submit">Adicionar utilizador</button>
+            </div>
+          </form>
+          <form class="admin-card admin-form" id="passwordForm" novalidate>
+            <h3>Alterar a minha palavra-passe</h3>
+            <label class="field"><span>Palavra-passe atual</span><input type="password" name="current" autocomplete="current-password" required /></label>
+            <div class="field-row">
+              <label class="field"><span>Nova palavra-passe</span><input type="password" name="password" autocomplete="new-password" minlength="6" required /></label>
+              <label class="field"><span>Confirmar</span><input type="password" name="confirm" autocomplete="new-password" minlength="6" required /></label>
+            </div>
+            <p class="admin-error" id="passwordError" role="alert" hidden></p>
+            <div class="admin-form-actions">
+              <button class="btn btn-outline" type="submit">Alterar palavra-passe</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- PEDIDOS -->
+        <section class="admin-panel" id="panel-orders">
+          <div class="admin-panel-head">
+            <div>
+              <span class="kicker">Formulários</span>
+              <h2 class="display-sm">Pedidos</h2>
+            </div>
+            <div class="admin-actions">
+              <button class="admin-link-btn" type="button" data-action="orders-read-all">Marcar todos como lidos</button>
+              <button class="admin-link-btn" type="button" data-action="orders-clear-read">Apagar lidos</button>
+            </div>
+          </div>
+          <p class="admin-hint">Pedidos enviados nos formulários deste browser. Para receber pedidos de todos os visitantes é necessário um backend.</p>
+          <div class="admin-orders" id="ordersList"></div>
+        </section>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ══════════ MODAL DE PRODUTO / NOVIDADE ══════════ -->
+  <div class="admin-modal" id="adminModal" hidden>
+    <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+      <button class="admin-modal-close" id="adminModalClose" type="button" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="admin-modal-head">
+        <span class="kicker" id="adminModalKicker">Produto</span>
+        <h2 id="adminModalTitle">Editar produto</h2>
+      </div>
+      <form class="admin-form" id="adminItemForm" novalidate>
+        <input type="hidden" name="id" />
+        <input type="hidden" name="kind" />
+        <label class="field"><span>Nome</span><input type="text" name="name" required /></label>
+        <div class="field-row">
+          <label class="field"><span>Categoria</span>
+            <select name="cat">
+              <option value="iphones">iPhone</option>
+              <option value="macbooks">MacBook</option>
+              <option value="airpods">AirPods</option>
+              <option value="acessorios">Acessório</option>
+              <option value="team">Camisola</option>
+            </select>
+          </label>
+          <label class="field"><span>Condição</span>
+            <select name="condition"><option value="novo">Novo</option><option value="usado">Usado</option></select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>Especificação</span><input type="text" name="spec" placeholder="256 GB · 6,3&quot;" /></label>
+          <label class="field"><span>Preço</span><input type="text" name="price" placeholder="1 299 000 Kz" /></label>
+        </div>
+        <div id="price-caps" style="display:none;">
+          <p class="admin-hint">Preços por capacidade (iPhone). Deixe em branco se não se aplicar.</p>
+          <div class="field-row"><label class="field"><span>256 GB</span><input type="text" name="price_cap256" placeholder="— Kz" /></label></div>
+          <div class="field-row"><label class="field"><span>512 GB</span><input type="text" name="price_cap512" placeholder="— Kz" /></label></div>
+          <div class="field-row"><label class="field"><span>1 TB</span><input type="text" name="price_cap1tb" placeholder="— Kz" /></label></div>
+          <div class="field-row"><label class="field"><span>2 TB</span><input type="text" name="price_cap2tb" placeholder="— Kz" /></label></div>
+        </div>
+        <label class="field"><span>Imagem (caminho no projeto)</span><input type="text" name="image" placeholder="assets/produtos/..." /></label>
+        <label class="field"><span>Ou carregar imagem</span><input type="file" name="imageFile" accept="image/*" /></label>
+        <div class="admin-image-preview" id="imagePreview" hidden><img alt="Pré-visualização" /></div>
+        <label class="field"><span>Descrição</span><textarea name="desc" rows="3" placeholder="Descrição do produto ou novidade"></textarea></label>
+        <p class="admin-error" id="itemError" role="alert" hidden></p>
+        <div class="admin-modal-actions">
+          <button class="btn btn-outline" type="button" id="adminModalCancel">Cancelar</button>
+          <button class="btn btn-solid" type="submit">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/store.js?v=20261127a"></script>
+  <script src="js/main.js?v=20261127b"></script>
+  <script src="js/admin.js?v=20261127b"></script>
+</body>
+</html>
