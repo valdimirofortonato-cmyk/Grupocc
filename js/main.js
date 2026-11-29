@@ -100,24 +100,43 @@ if (contactForm) {
       return;
     }
 
-    if (window.GCStore) {
-      var data = new FormData(contactForm);
-      var nome = String(data.get('nome') || '').trim();
-      var assunto = String(data.get('assunto') || '').trim();
+    var data = new FormData(contactForm);
+    var nome = String(data.get('nome') || '').trim();
+    var assunto = String(data.get('assunto') || '').trim();
+    var contacto = String(data.get('contacto') || '').trim();
+    var mensagem = String(data.get('mensagem') || '').trim();
+
+    function saveLocal() {
+      if (!window.GCStore) return;
       GCStore.addOrder({
         type: 'contacto',
         title: nome + (assunto ? ' · ' + assunto : ''),
-        fields: {
-          Nome: nome,
-          Contacto: String(data.get('contacto') || '').trim(),
-          Assunto: assunto
-        },
-        message: String(data.get('mensagem') || '').trim()
+        fields: { Nome: nome, Contacto: contacto, Assunto: assunto },
+        message: mensagem
       });
     }
 
-    contactForm.reset();
-    showToast('Pedido registado! Entraremos em contacto muito em breve.');
+    function finish() {
+      contactForm.reset();
+      if (typeof showToast === 'function') {
+        showToast('Pedido registado! Entraremos em contacto muito em breve.');
+      }
+    }
+
+    if (window.GCDB) {
+      GCDB.sendContactMessage({
+        nome: nome, contacto: contacto, assunto: assunto, mensagem: mensagem
+      }).then(function (saved) {
+        if (!saved) saveLocal();
+        finish();
+      }).catch(function () {
+        saveLocal();
+        finish();
+      });
+    } else {
+      saveLocal();
+      finish();
+    }
   });
 }
 
@@ -262,6 +281,7 @@ function productById(id) {
 /* ─── VISTA DO CATÁLOGO (montra vs. resultados) ────────── */
 var catalogView = { filtering: false, cat: 'all' };
 var noveltiesApi = null;
+var gcRenderGrid = null;
 
 function applyCatalogView() {
   var featured = document.getElementById('novidades');
@@ -477,6 +497,7 @@ if (grid) {
     if (p) openProductModal(p);
   });
 
+  gcRenderGrid = render;
   render();
 }
 
@@ -773,19 +794,54 @@ if (pdOverlay && pdPanel && pdClose) {
   pdClose.addEventListener('click', closeProductModal);
 
   function registerProductInterest() {
-    if (!pdCurrent || pdInterestLogged || !window.GCStore) return;
+    if (!pdCurrent || pdInterestLogged) return;
     pdInterestLogged = true;
-    GCStore.addOrder({
-      type: 'produto',
-      title: pdCurrent.name + ' · ' + pdCurrent.price,
-      fields: {
-        Produto: pdCurrent.name,
-        Categoria: CAT_LABEL[pdCurrent.cat] || pdCurrent.cat,
-        Especificação: pdCurrent.spec || '—',
-        Preço: pdCurrent.price || '—'
-      },
-      message: 'O cliente abriu o contacto por WhatsApp a partir da ficha do produto.'
-    });
+
+    function saveLocal() {
+      if (!window.GCStore) return;
+      GCStore.addOrder({
+        type: 'produto',
+        title: pdCurrent.name + ' · ' + pdCurrent.price,
+        fields: {
+          Produto: pdCurrent.name,
+          Categoria: CAT_LABEL[pdCurrent.cat] || pdCurrent.cat,
+          Especificação: pdCurrent.spec || '—',
+          Preço: pdCurrent.price || '—'
+        },
+        message: 'O cliente abriu o contacto por WhatsApp a partir da ficha do produto.'
+      });
+    }
+
+    function isUuid(value) {
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value));
+    }
+
+    if (window.GCDB) {
+      var notas = [
+        'Interesse via WhatsApp a partir da ficha do produto.',
+        'Produto: ' + pdCurrent.name,
+        'Categoria: ' + (CAT_LABEL[pdCurrent.cat] || pdCurrent.cat),
+        'Especificação: ' + (pdCurrent.spec || '—'),
+        'Preço: ' + (pdCurrent.price || '—')
+      ].join('\n');
+
+      GCDB.createOrder({
+        nome: 'Contacto WhatsApp',
+        telefone: 'A confirmar',
+        notas: notas,
+        itens: [{
+          product_id: isUuid(pdCurrent.id) ? pdCurrent.id : null,
+          quantidade: 1,
+          preco_unitario_kz: pdCurrent.priceValue || 0
+        }]
+      }).then(function (saved) {
+        if (!saved) saveLocal();
+      }).catch(function () {
+        saveLocal();
+      });
+    } else {
+      saveLocal();
+    }
   }
 
   if (pdWhatsapp) pdWhatsapp.addEventListener('click', registerProductInterest);
@@ -839,6 +895,10 @@ function initExploreCarousels() {
   var mount = document.getElementById('carouselMount');
   if (!mount || typeof PRODUCTS === 'undefined') return;
   var onlyCat = mount.getAttribute('data-carousel-cat');
+
+  /* Permite reconstruir as vitrinas depois de carregar dados remotos. */
+  mount.innerHTML = '';
+  if (typeof cfBlocks !== 'undefined') cfBlocks.length = 0;
 
   var spark = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 2l1.7 6.1L20 10l-6.3 1.9L12 18l-1.7-6.1L4 10l6.3-1.9z"/></svg>';
 
@@ -1007,30 +1067,38 @@ function initNoveltiesCarousel() {
   var state = { index: 0 };
   var timer = null;
   var touchX = null;
+  var slides = [];
+  var dots = [];
 
-  track.innerHTML = NOVELTIES.map(function (item, i) {
-    var isNew = item.condition === 'novo';
-    return '<article class="fc-slide" data-index="' + i + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' de ' + total + '" aria-hidden="' + (i === 0 ? 'false' : 'true') + '">'
-      + '<div class="fc-copy">'
-        + '<span class="badge ' + (isNew ? 'badge-novo' : 'badge-usado') + '">' + (isNew ? 'Novo' : 'Usado') + '</span>'
-        + '<h3 class="fc-title">' + item.name + '</h3>'
-        + '<span class="fc-spec">' + item.spec + '</span>'
-        + '<p>' + item.desc + '</p>'
-        + '<div class="fc-foot">'
-          + '<span class="device-price big">' + item.price + '</span>'
-          + '<a class="btn btn-solid fc-cta" href="index.html#contactos"' + (i === 0 ? '' : ' tabindex="-1"') + '>Quero este</a>'
+  /* Separado para permitir reconstruir os slides após carregar a BD. */
+  function buildSlides() {
+    total = NOVELTIES.length;
+    track.innerHTML = NOVELTIES.map(function (item, i) {
+      var isNew = item.condition === 'novo';
+      return '<article class="fc-slide" data-index="' + i + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' de ' + total + '" aria-hidden="' + (i === 0 ? 'false' : 'true') + '">'
+        + '<div class="fc-copy">'
+          + '<span class="badge ' + (isNew ? 'badge-novo' : 'badge-usado') + '">' + (isNew ? 'Novo' : 'Usado') + '</span>'
+          + '<h3 class="fc-title">' + item.name + '</h3>'
+          + '<span class="fc-spec">' + item.spec + '</span>'
+          + '<p>' + item.desc + '</p>'
+          + '<div class="fc-foot">'
+            + '<span class="device-price big">' + item.price + '</span>'
+            + '<a class="btn btn-solid fc-cta" href="index.html#contactos"' + (i === 0 ? '' : ' tabindex="-1"') + '>Quero este</a>'
+          + '</div>'
         + '</div>'
-      + '</div>'
-      + '<div class="fc-visual" aria-hidden="true"><span class="fc-art">' + noveltyArt(item) + '</span></div>'
-    + '</article>';
-  }).join('');
+        + '<div class="fc-visual" aria-hidden="true"><span class="fc-art">' + noveltyArt(item) + '</span></div>'
+      + '</article>';
+    }).join('');
 
-  dotsWrap.innerHTML = NOVELTIES.map(function (item, i) {
-    return '<button class="fc-dot' + (i === 0 ? ' active' : '') + '" type="button" data-index="' + i + '" aria-label="Ver ' + item.name + '"' + (i === 0 ? ' aria-current="true"' : '') + '></button>';
-  }).join('');
+    dotsWrap.innerHTML = NOVELTIES.map(function (item, i) {
+      return '<button class="fc-dot' + (i === 0 ? ' active' : '') + '" type="button" data-index="' + i + '" aria-label="Ver ' + item.name + '"' + (i === 0 ? ' aria-current="true"' : '') + '></button>';
+    }).join('');
 
-  var slides = Array.prototype.slice.call(track.querySelectorAll('.fc-slide'));
-  var dots = Array.prototype.slice.call(dotsWrap.querySelectorAll('.fc-dot'));
+    slides = Array.prototype.slice.call(track.querySelectorAll('.fc-slide'));
+    dots = Array.prototype.slice.call(dotsWrap.querySelectorAll('.fc-dot'));
+    state.index = 0;
+  }
+  buildSlides();
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -1104,7 +1172,14 @@ function initNoveltiesCarousel() {
 
   document.addEventListener('visibilitychange', schedule);
 
-  noveltiesApi = { refresh: schedule };
+  noveltiesApi = {
+    refresh: schedule,
+    rebuild: function () {
+      buildSlides();
+      render();
+      schedule();
+    }
+  };
 
   render();
   schedule();
@@ -1112,6 +1187,62 @@ function initNoveltiesCarousel() {
 
 initNoveltiesCarousel();
 initExploreCarousels();
+
+/* ─── DADOS REMOTOS (Supabase), com fallback para os arrays locais ───
+   O site renderiza primeiro com os arrays de js/main.js. Quando a
+   base responde, substitui em memória e volta a desenhar. Se o
+   config.js estiver com placeholders ou a rede falhar, mantém-se
+   exatamente o comportamento anterior. */
+if (window.GCDB) {
+  GCDB.getCategories().then(function (list) {
+    (list || []).forEach(function (cat) {
+      if (cat.etiqueta) CAT_LABEL[cat.key] = cat.etiqueta;
+      if (cat.plural) CAT_PLURAL[cat.key] = cat.plural;
+    });
+    if (list && list.length && gcRenderGrid) gcRenderGrid();
+  }).catch(function () {});
+
+  GCDB.getProducts().then(function (list) {
+    if (!list || !list.length) return;
+    PRODUCTS = list;
+    if (gcRenderGrid) gcRenderGrid();
+    initExploreCarousels();
+    applyCatalogView();
+  }).catch(function () {});
+
+  GCDB.getNovelties().then(function (list) {
+    if (!list || !list.length) return;
+    NOVELTIES = list;
+    if (noveltiesApi && noveltiesApi.rebuild) noveltiesApi.rebuild();
+    else initNoveltiesCarousel();
+  }).catch(function () {});
+
+  GCDB.getSiteSettings().then(function (settings) {
+    if (!settings || !Object.keys(settings).length) return;
+    if (settings.whatsapp) GC_CONTACTS.whatsapp = settings.whatsapp;
+    if (settings.telefone) GC_CONTACTS.phone = settings.telefone;
+    if (settings.morada) GC_CONTACTS.address = settings.morada;
+    if (window.GCStore) GCStore.saveContacts(GC_CONTACTS);
+    WHATSAPP_NUMBER = (window.GCStore ? GCStore.waNumber(GC_CONTACTS.whatsapp) : '') || WHATSAPP_NUMBER;
+    applySiteContacts();
+
+    /* Visibilidade vem do Supabase; o localStorage fica como cache
+       local para o site continuar a funcionar sem rede. */
+    var remoteVisibility = {};
+    VISIBILITY_KEYS.forEach(function (key) {
+      var value = settings['vis_' + key];
+      if (value === true || value === 'true' || value === false || value === 'false') {
+        remoteVisibility[key] = value === true || value === 'true';
+      }
+    });
+    if (Object.keys(remoteVisibility).length && window.GCStore) {
+      var merged = GCStore.getVisibility();
+      Object.keys(remoteVisibility).forEach(function (key) { merged[key] = remoteVisibility[key]; });
+      GCStore.saveVisibility(merged);
+      applySiteVisibility(merged);
+    }
+  }).catch(function () {});
+}
 
 /* ══════════════════════════════════════════════════════
    DADOS DO SITE — contactos, visibilidade e acesso oculto
@@ -1151,10 +1282,35 @@ function applySiteContacts() {
   }
 }
 
-function applySiteVisibility() {
+var VISIBILITY_KEYS = ['catalogo', 'ouro', 'team', 'contactos'];
+var gcVisHiddenLinks = [];
+var gcVisContactsHidden = false;
+var gcVisMainHtml = null;
+var gcVisPageBlocked = false;
+
+function applySiteVisibility(remoteVisibility) {
   if (!window.GCStore) return;
 
+  /* A resposta remota pode chegar depois da primeira renderização
+     local: repõe o estado anterior antes de voltar a aplicar. */
+  gcVisHiddenLinks.forEach(function (element) { element.hidden = false; });
+  gcVisHiddenLinks = [];
+
+  var contactsSection = document.getElementById('contactos');
+  if (contactsSection && gcVisContactsHidden) contactsSection.hidden = false;
+  gcVisContactsHidden = false;
+
+  var main = document.querySelector('main');
+  if (main && gcVisPageBlocked && gcVisMainHtml !== null) main.innerHTML = gcVisMainHtml;
+  gcVisPageBlocked = false;
+
   var visibility = GCStore.getVisibility();
+  if (remoteVisibility) {
+    VISIBILITY_KEYS.forEach(function (key) {
+      if (remoteVisibility[key] !== undefined) visibility[key] = !!remoteVisibility[key];
+    });
+  }
+
   var page = document.body.getAttribute('data-page') || '';
 
   Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (link) {
@@ -1167,19 +1323,23 @@ function applySiteVisibility() {
 
     if (!disable) return;
     var item = link.closest('li');
-    if (item) item.hidden = true;
-    else link.hidden = true;
+    var target = item || link;
+    target.hidden = true;
+    gcVisHiddenLinks.push(target);
   });
 
-  var contactsSection = document.getElementById('contactos');
-  if (contactsSection) contactsSection.hidden = !visibility.contactos;
+  if (contactsSection) {
+    contactsSection.hidden = !visibility.contactos;
+    gcVisContactsHidden = !visibility.contactos;
+  }
 
   if (!page || page === 'home' || page === 'admin') return;
   if (visibility[page] !== false) return;
 
   var labels = { catalogo: 'Catálogo', ouro: 'Compra de Ouro', team: 'Team' };
-  var main = document.querySelector('main');
   if (!main) return;
+  gcVisMainHtml = main.innerHTML;
+  gcVisPageBlocked = true;
 
   main.innerHTML = '<section class="section"><div class="container"><div class="page-blocked">' +
     '<span class="kicker">Página indisponível</span>' +

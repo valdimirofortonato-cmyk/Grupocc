@@ -28,7 +28,8 @@
     var quilates = String(data.get('quilates') || '');
     var contacto = String(data.get('contacto') || '');
 
-    if (window.GCStore) {
+    function saveLocal() {
+      if (!window.GCStore) return;
       GCStore.addOrder({
         type: 'ouro',
         title: 'Cotação de ouro · ' + tipo,
@@ -42,27 +43,54 @@
       });
     }
 
-    var message = [
-      'Olá Grupo CC! Quero pedir uma cotação de ouro.',
-      '',
-      'Tipo de peça: ' + tipo,
-      'Quilates: ' + quilates,
-      'Peso: ' + peso + ' g',
-      'Contacto: ' + contacto
-    ].join('\n');
+    function openWhatsApp(win) {
+      var message = [
+        'Olá Grupo CC! Quero pedir uma cotação de ouro.',
+        '',
+        'Tipo de peça: ' + tipo,
+        'Quilates: ' + quilates,
+        'Peso: ' + peso + ' g',
+        'Contacto: ' + contacto
+      ].join('\n');
 
-    var url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
+      var url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
 
-    var link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+      if (win && !win.closed) {
+        win.location.href = url;
+      } else {
+        var link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
 
-    if (typeof showToast === 'function') {
-      showToast('A abrir o WhatsApp com os dados da tua peça…');
+      if (typeof showToast === 'function') {
+        showToast('A abrir o WhatsApp com os dados da tua peça…');
+      }
+    }
+
+    if (window.GCDB && GCDB.isConfigured()) {
+      /* A janela é aberta no gesto do clique para não ser bloqueada;
+         o destino WhatsApp só é definido depois de gravar na BD. */
+      var win = window.open('', '_blank');
+      GCDB.createGoldQuote({
+        tipo: tipo,
+        quilates: quilates,
+        peso: String(data.get('peso') || '').replace(',', '.'),
+        contacto: contacto
+      }).then(function (saved) {
+        if (!saved) saveLocal();
+        openWhatsApp(win);
+      }).catch(function () {
+        saveLocal();
+        openWhatsApp(win);
+      });
+    } else {
+      saveLocal();
+      openWhatsApp(null);
     }
   });
 })();

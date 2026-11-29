@@ -1,14 +1,14 @@
 'use strict';
 
 /* ══════════════════════════════════════════════════════════════
-   GRUPO CC — Painel de administração (demonstração local)
-   Login guardado no sessionStorage, dados no localStorage.
-   Não é segurança real: qualquer pessoa com acesso ao browser
-   consegue alterar os dados.
+   GRUPO CC — Painel de administração ligado ao Supabase.
+   Autenticação e dados em GCAdminDB; GCStore é usado apenas
+   como fallback quando o Supabase não está configurado.
    ══════════════════════════════════════════════════════════════ */
 
 (function () {
-  var store = window.GCStore;
+  var cloud = !!window.GCAdminDB;
+  var store = window.GCAdminDB || window.GCStore;
   if (!store) {
     console.error('GCStore não foi carregado.');
     return;
@@ -90,30 +90,29 @@
 
   /* ─── AUTENTICAÇÃO ─────────────────────────────────────── */
   function refreshAuthView() {
-    var firstAccess = store.getUsers().length === 0;
-
-    loginForm.hidden = firstAccess;
-    setupForm.hidden = !firstAccess;
-
-    if (firstAccess) {
-      authTitle.textContent = 'Primeiro acesso';
-      authIntro.textContent = 'Cria o primeiro acesso a este browser.';
-    } else {
-      authTitle.textContent = 'Painel de administração';
-      authIntro.textContent = 'Entra com a palavra-passe.';
-    }
+    loginForm.hidden = false;
+    setupForm.hidden = true;
+    authTitle.textContent = 'Painel de administração';
+    authIntro.textContent = cloud
+      ? 'Entra com o teu email e palavra-passe.'
+      : 'Entra com o teu nome e palavra-passe.';
   }
 
   function enterDashboard(user) {
-    currentUser = { name: user.name, role: user.role };
+    currentUser = {
+      name: user.name || String(user.email || 'admin').split('@')[0],
+      email: user.email || user.name || '',
+      role: user.role || 'admin',
+      id: user.id || null
+    };
 
     authEl.hidden = true;
     dashboardEl.hidden = false;
     $('#adminLogout').hidden = false;
 
-    $('#adminName').textContent = user.name;
-    $('#adminRole').textContent = user.role === 'admin' ? 'Administrador' : 'Editor';
-    $('#adminInitial').textContent = String(user.name || 'A').charAt(0).toUpperCase();
+    $('#adminName').textContent = currentUser.email || currentUser.name;
+    $('#adminRole').textContent = currentUser.role === 'admin' ? 'Administrador' : 'Editor';
+    $('#adminInitial').textContent = String(currentUser.name || currentUser.email || 'A').charAt(0).toUpperCase();
 
     var usersTab = $('.admin-tab[data-panel="users"]');
     if (usersTab) usersTab.hidden = user.role !== 'admin';
@@ -122,7 +121,14 @@
     setPanel('overview');
   }
 
-  function login() {
+  async function login() {
+    if (cloud) {
+      var user = await store.restoreSession();
+      if (!user) return false;
+      enterDashboard(user);
+      return true;
+    }
+
     var session = store.getSession();
     if (!session) return false;
 
@@ -135,8 +141,10 @@
     return true;
   }
 
-  function logout() {
-    store.clearSession();
+  async function logout() {
+    if (cloud) await store.signOut();
+    else store.clearSession();
+
     currentUser = null;
     dashboardEl.hidden = true;
     authEl.hidden = false;
@@ -145,17 +153,30 @@
     toast('Sessão terminada.');
   }
 
-  loginForm.addEventListener('submit', function (e) {
+  loginForm.addEventListener('submit', async function (e) {
     e.preventDefault();
     clearError(loginError);
 
     var data = new FormData(loginForm);
-    var name = String(data.get('name') || '').trim();
+    var email = String(data.get('email') || data.get('name') || '').trim();
     var password = String(data.get('password') || '');
 
-    var user = store.verifyUser(name, password);
+    var user;
+    try {
+      if (cloud) {
+        user = await store.signIn(email, password);
+        if (user) await store.load();
+      } else {
+        user = store.verifyUser(email, password);
+      }
+    } catch (err) {
+      user = null;
+    }
+
     if (!user) {
-      showError(loginError, 'Nome ou palavra-passe incorretos.');
+      showError(loginError, cloud
+        ? 'Email ou palavra-passe incorretos, ou acesso sem permissão de administrador.'
+        : 'Nome ou palavra-passe incorretos.');
       return;
     }
 
@@ -164,35 +185,7 @@
     enterDashboard(user);
   });
 
-  setupForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    clearError(setupError);
-
-    var data = new FormData(setupForm);
-    var password = String(data.get('password') || '');
-    var confirm = String(data.get('confirm') || '');
-
-    if (password.length < 6) {
-      showError(setupError, 'A palavra-passe precisa de pelo menos 6 caracteres.');
-      return;
-    }
-    if (password !== confirm) {
-      showError(setupError, 'As palavras-passe não coincidem.');
-      return;
-    }
-
-    // Nome fixo: grupocc
-    var user = store.createUser('grupocc', password, 'admin');
-    if (!user) {
-      showError(setupError, 'Não foi possível criar o administrador.');
-      return;
-    }
-
-    store.setSession(user);
-    setupForm.reset();
-    enterDashboard(user);
-    toast('Administrador criado. Bem-vindo!');
-  });
+  /* O primeiro administrador é criado no Supabase Auth, não neste browser. */
 
   $('#adminLogout').addEventListener('click', logout);
   $('#adminLogout2').addEventListener('click', logout);
@@ -356,30 +349,33 @@
     })[0] || null;
   }
 
-  function deleteItem(kind, id) {
+  async function deleteItem(kind, id) {
     var item = findItem(kind, id);
     if (!item) return;
 
     var ok = window.confirm('Apagar «' + item.name + '»? Esta ação não pode ser anulada.');
     if (!ok) return;
 
-    if (kind === 'product') {
-      store.saveProducts(store.getProducts().filter(function (p) {
-        return String(p.id) !== String(id);
-      }));
-      renderProducts();
-    } else {
-      store.saveNovelties(store.getNovelties().filter(function (p) {
-        return String(p.id) !== String(id);
-      }));
-      renderNovelties();
+    try {
+      if (kind === 'product') {
+        await store.saveProducts(store.getProducts().filter(function (p) {
+          return String(p.id) !== String(id);
+        }));
+        renderProducts();
+      } else {
+        await store.saveNovelties(store.getNovelties().filter(function (p) {
+          return String(p.id) !== String(id);
+        }));
+        renderNovelties();
+      }
+      renderOverview();
+      toast('Item apagado.');
+    } catch (err) {
+      toast('Não foi possível apagar o item.');
     }
-
-    renderOverview();
-    toast('Item apagado.');
   }
 
-  function moveNovelty(id, direction) {
+  async function moveNovelty(id, direction) {
     var list = store.getNovelties();
     var index = list.map(function (item) { return String(item.id); }).indexOf(String(id));
     if (index === -1) return;
@@ -391,9 +387,13 @@
     list[index] = list[target];
     list[target] = temp;
 
-    store.saveNovelties(list);
-    renderNovelties();
-    renderOverview();
+    try {
+      await store.saveNovelties(list);
+      renderNovelties();
+      renderOverview();
+    } catch (err) {
+      toast('Não foi possível alterar a ordem.');
+    }
   }
 
   $('#productsTable').addEventListener('click', handleTableAction);
@@ -418,17 +418,12 @@
     if (moveBtn) moveNovelty(moveBtn.dataset.id, moveBtn.dataset.moveNovelty);
   }
 
-  $('#resetCatalog').addEventListener('click', function () {
-    var ok = window.confirm('Repor o catálogo original apaga os produtos e novidades alterados neste browser. Continuar?');
-    if (!ok) return;
-
-    store.resetProducts();
-    store.resetNovelties();
-    renderProducts();
-    renderNovelties();
-    renderOverview();
-    toast('Catálogo original reposto.');
-  });
+  var resetCatalogBtn = $('#resetCatalog');
+  if (resetCatalogBtn) {
+    resetCatalogBtn.addEventListener('click', function () {
+      toast('A reposição do catálogo é feita na base de dados, não neste painel.');
+    });
+  }
 
   /* ─── CONTACTOS ────────────────────────────────────────── */
   function renderContacts() {
@@ -439,7 +434,7 @@
     form.elements.address.value = contacts.address || '';
   }
 
-  $('#contactsForm').addEventListener('submit', function (e) {
+  $('#contactsForm').addEventListener('submit', async function (e) {
     e.preventDefault();
 
     var form = $('#contactsForm');
@@ -463,13 +458,15 @@
       return;
     }
 
-    if (!store.saveContacts({ whatsapp: whatsapp, phone: phone, address: address })) {
+    try {
+      await store.saveContacts({ whatsapp: whatsapp, phone: phone, address: address });
+    } catch (err) {
       toast('Não foi possível guardar os contactos.');
       return;
     }
 
     renderContacts();
-    toast('Contactos guardados. Recarrega o site para veres as alterações.');
+    toast(cloud ? 'Contactos guardados na base de dados.' : 'Contactos guardados. Recarrega o site para veres as alterações.');
   });
 
   /* ─── VISIBILIDADE ─────────────────────────────────────── */
@@ -482,7 +479,7 @@
     });
   }
 
-  $('#visibilityForm').addEventListener('submit', function (e) {
+  $('#visibilityForm').addEventListener('submit', async function (e) {
     e.preventDefault();
 
     var form = $('#visibilityForm');
@@ -491,13 +488,15 @@
       visibility[key] = !!(form.elements[key] && form.elements[key].checked);
     });
 
-    if (!store.saveVisibility(visibility)) {
+    try {
+      await store.saveVisibility(visibility);
+    } catch (err) {
       toast('Não foi possível guardar a visibilidade.');
       return;
     }
 
     renderVisibility();
-    toast('Visibilidade guardada. Recarrega o site para veres as alterações.');
+    toast(cloud ? 'Visibilidade guardada na base de dados.' : 'Visibilidade guardada. Recarrega o site para veres as alterações.');
   });
 
   /* ─── UTILIZADORES ─────────────────────────────────────── */
@@ -507,85 +506,95 @@
     var admins = store.countAdmins();
 
     tbody.innerHTML = users.map(function (user) {
-      var isSelf = currentUser && user.name.toLowerCase() === currentUser.name.toLowerCase();
-      var canDelete = !isSelf && (user.role !== 'admin' || admins > 1);
+      var label = user.email || user.name;
+      var isSelf = currentUser && (
+        (user.email && currentUser.email && user.email === currentUser.email) ||
+        String(user.name).toLowerCase() === String(currentUser.name).toLowerCase()
+      );
+      var canDelete = !isSelf && admins > 1;
 
       return '<tr>' +
-        '<td><div class="admin-prod-text"><strong>' + esc(user.name) + (isSelf ? ' (tu)' : '') + '</strong><span>' + esc(formatDate(user.created)) + '</span></div></td>' +
+        '<td><div class="admin-prod-text"><strong>' + esc(label) + (isSelf ? ' (tu)' : '') + '</strong><span>' + esc(user.user_id ? user.user_id.slice(0, 13) + '…' : '') + '</span></div></td>' +
         '<td>' + (user.role === 'admin' ? 'Administrador' : 'Editor') + '</td>' +
         '<td>' + esc(formatDate(user.created)) + '</td>' +
         '<td><div class="admin-row-actions">' +
-          '<button class="admin-icon-btn danger" type="button" data-delete-user="' + esc(user.name) + '"' + (canDelete ? '' : ' disabled') + '>Apagar</button>' +
+          '<button class="admin-icon-btn danger" type="button" data-delete-user="' + esc(label) + '"' + (canDelete ? '' : ' disabled') + '>' + (cloud ? 'Revogar' : 'Apagar') + '</button>' +
         '</div></td>' +
       '</tr>';
     }).join('');
   }
 
-  $('#usersTable').addEventListener('click', function (e) {
+  $('#usersTable').addEventListener('click', async function (e) {
     var btn = e.target.closest('[data-delete-user]');
     if (!btn) return;
 
-    var name = btn.dataset.deleteUser;
-    var ok = window.confirm('Apagar o acesso de «' + name + '»?');
+    var label = btn.dataset.deleteUser;
+    var ok = window.confirm((cloud ? 'Revogar o acesso de administrador de ' : 'Apagar o acesso de ') + '«' + label + '»?');
     if (!ok) return;
 
-    if (!store.removeUser(name)) {
-      toast('Não foi possível apagar. Tem de existir pelo menos um administrador.');
-      return;
+    try {
+      var changed = store.removeUser(label);
+      if (cloud) changed = await changed;
+      if (!changed) {
+        toast('Não foi possível alterar. Tem de existir pelo menos um administrador.');
+        return;
+      }
+      renderUsers();
+      renderOverview();
+      toast(cloud ? 'Acesso revogado.' : 'Utilizador apagado.');
+    } catch (err) {
+      toast('Não foi possível alterar o utilizador.');
     }
-
-    renderUsers();
-    renderOverview();
-    toast('Utilizador apagado.');
   });
 
-  $('#userForm').addEventListener('submit', function (e) {
+  $('#userForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     clearError($('#userError'));
 
     var form = $('#userForm');
-    var name = String(form.elements.name.value || '').trim();
+    var emailField = form.elements.email || form.elements.name;
+    var email = String(emailField.value || '').trim();
     var password = String(form.elements.password.value || '');
-    var role = form.elements.role.value;
 
-    if (name.length < 2) {
-      showError($('#userError'), 'Indica um nome com pelo menos 2 caracteres.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError($('#userError'), 'Indica um email válido.');
       return;
     }
     if (password.length < 6) {
       showError($('#userError'), 'A palavra-passe precisa de pelo menos 6 caracteres.');
       return;
     }
-    if (store.findUser(name)) {
-      showError($('#userError'), 'Já existe um utilizador com esse nome.');
+    if (store.findUser(email)) {
+      showError($('#userError'), 'Já existe um administrador com esse email.');
       return;
     }
 
-    var user = store.createUser(name, password, role);
-    if (!user) {
-      showError($('#userError'), 'Não foi possível criar o utilizador.');
-      return;
+    try {
+      var user = store.createUser(email, password, 'admin');
+      if (cloud) user = await user;
+      if (!user) {
+        showError($('#userError'), 'Não foi possível criar o administrador.');
+        return;
+      }
+      form.reset();
+      renderUsers();
+      renderOverview();
+      toast(cloud
+        ? 'Administrador criado. Confirma o email enviado pelo Supabase antes de entrar.'
+        : 'Utilizador «' + user.name + '» criado.');
+    } catch (err) {
+      showError($('#userError'), 'Não foi possível criar o administrador.');
     }
-
-    form.reset();
-    renderUsers();
-    renderOverview();
-    toast('Utilizador «' + user.name + '» criado.');
   });
 
-  $('#passwordForm').addEventListener('submit', function (e) {
+  $('#passwordForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     clearError($('#passwordError'));
 
     var form = $('#passwordForm');
-    var current = String(form.elements.current.value || '');
     var password = String(form.elements.password.value || '');
     var confirm = String(form.elements.confirm.value || '');
 
-    if (!currentUser || !store.verifyUser(currentUser.name, current)) {
-      showError($('#passwordError'), 'A palavra-passe atual não está correta.');
-      return;
-    }
     if (password.length < 6) {
       showError($('#passwordError'), 'A nova palavra-passe precisa de pelo menos 6 caracteres.');
       return;
@@ -595,13 +604,18 @@
       return;
     }
 
-    if (!store.updateUserPassword(currentUser.name, password)) {
+    try {
+      var changed = store.updateUserPassword(currentUser && (currentUser.email || currentUser.name), password);
+      if (cloud) changed = await changed;
+      if (!changed) {
+        showError($('#passwordError'), 'Não foi possível alterar a palavra-passe.');
+        return;
+      }
+      form.reset();
+      toast('Palavra-passe alterada.');
+    } catch (err) {
       showError($('#passwordError'), 'Não foi possível alterar a palavra-passe.');
-      return;
     }
-
-    form.reset();
-    toast('Palavra-passe alterada.');
   });
 
   /* ─── PEDIDOS ──────────────────────────────────────────── */
@@ -638,12 +652,16 @@
     }).join('');
   }
 
-  $('#ordersList').addEventListener('click', function (e) {
+  $('#ordersList').addEventListener('click', async function (e) {
     var readBtn = e.target.closest('[data-order-read]');
     if (readBtn) {
-      store.updateOrder(readBtn.dataset.id, { read: readBtn.dataset.orderRead === '1' });
-      renderOrders();
-      renderOverview();
+      try {
+        await store.updateOrder(readBtn.dataset.id, { read: readBtn.dataset.orderRead === '1' });
+        renderOrders();
+        renderOverview();
+      } catch (err) {
+        toast('Não foi possível atualizar o pedido.');
+      }
       return;
     }
 
@@ -651,28 +669,40 @@
     if (deleteBtn) {
       var ok = window.confirm('Apagar este pedido?');
       if (!ok) return;
-      store.deleteOrder(deleteBtn.dataset.orderDelete);
-      renderOrders();
-      renderOverview();
+      try {
+        await store.deleteOrder(deleteBtn.dataset.orderDelete);
+        renderOrders();
+        renderOverview();
+      } catch (err) {
+        toast('Não foi possível apagar o pedido.');
+      }
     }
   });
 
   $$('[data-action="orders-read-all"]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      store.markAllOrdersRead();
-      renderOrders();
-      renderOverview();
-      toast('Todos os pedidos marcados como lidos.');
+    button.addEventListener('click', async function () {
+      try {
+        await store.markAllOrdersRead();
+        renderOrders();
+        renderOverview();
+        toast('Todos os pedidos marcados como lidos.');
+      } catch (err) {
+        toast('Não foi possível atualizar os pedidos.');
+      }
     });
   });
 
   $$('[data-action="orders-clear-read"]').forEach(function (button) {
-    button.addEventListener('click', function () {
+    button.addEventListener('click', async function () {
       if (!window.confirm('Apagar todos os pedidos já lidos?')) return;
-      store.clearReadOrders();
-      renderOrders();
-      renderOverview();
-      toast('Pedidos lidos apagados.');
+      try {
+        await store.clearReadOrders();
+        renderOrders();
+        renderOverview();
+        toast('Pedidos lidos apagados.');
+      } catch (err) {
+        toast('Não foi possível apagar os pedidos.');
+      }
     });
   });
 
@@ -835,7 +865,7 @@
     reader.readAsDataURL(file);
   }
 
-  itemForm.addEventListener('submit', function (e) {
+  itemForm.addEventListener('submit', async function (e) {
     e.preventDefault();
     clearError(itemError);
 
@@ -898,8 +928,10 @@
       if (item.priceCaps) {
         item.priceCaps = priceCaps;
       }
-      if (!store.saveProducts(products)) {
-        showError(itemError, 'Não foi possível guardar. O armazenamento está cheio — usa uma imagem mais pequena ou um caminho.');
+      try {
+        await store.saveProducts(products);
+      } catch (err) {
+        showError(itemError, 'Não foi possível guardar o produto na base de dados.');
         return;
       }
       renderProducts();
@@ -916,8 +948,10 @@
         novelties.unshift(item);
       }
 
-      if (!store.saveNovelties(novelties)) {
-        showError(itemError, 'Não foi possível guardar. O armazenamento está cheio — usa uma imagem mais pequena ou um caminho.');
+      try {
+        await store.saveNovelties(novelties);
+      } catch (err) {
+        showError(itemError, 'Não foi possível guardar a novidade na base de dados.');
         return;
       }
       renderNovelties();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Administração | Grupo CC</title>
-  <meta name="description" content="Painel de administração local da Grupo CC." />
+  <meta name="description" content="Painel de administração da Grupo CC, ligado ao Supabase." />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,7 +32,7 @@
       </a>
 
       <div class="admin-header-actions">
-        <span class="admin-demo-badge">Demonstração local</span>
+        <span class="admin-demo-badge">Ligado ao Supabase</span>
         <a class="btn btn-outline btn-sm" href="index.html">Ver site</a>
         <button class="icon-btn" id="themeToggle" aria-label="Alternar modo claro/escuro" aria-pressed="false">
           <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M19.4 4.6l-1.7 1.7M6.3 17.7l-1.7 1.7"/></svg>
@@ -50,27 +50,23 @@
       <div class="admin-auth-card">
         <span class="kicker">Acesso reservado</span>
         <h1 class="display-sm" id="authTitle">Painel de administração</h1>
-        <p class="muted" id="authIntro">Entra com o teu nome e palavra-passe.</p>
+        <p class="muted" id="authIntro">Entra com o teu email e palavra-passe.</p>
 
         <form class="admin-form" id="adminLoginForm" novalidate>
-          <label class="field"><span>Nome</span><input type="text" name="name" autocomplete="username" required /></label>
+          <label class="field"><span>Email</span><input type="email" name="email" autocomplete="username" required /></label>
           <label class="field"><span>Palavra-passe</span><input type="password" name="password" autocomplete="current-password" required /></label>
           <p class="admin-error" id="loginError" role="alert" hidden></p>
           <button class="btn btn-solid btn-block" type="submit">Entrar</button>
         </form>
 
-        <form class="admin-form" id="adminSetupForm" novalidate hidden>
-          <p class="admin-note">Ainda não existe administrador neste browser. Cria o primeiro acesso.</p>
-          <label class="field"><span>Palavra-passe</span><input type="password" name="password" autocomplete="new-password" minlength="6" required /></label>
-          <label class="field"><span>Confirmar palavra-passe</span><input type="password" name="confirm" autocomplete="new-password" minlength="6" required /></label>
-          <p class="admin-error" id="setupError" role="alert" hidden></p>
-          <button class="btn btn-solid btn-block" type="submit">Criar administrador</button>
+        <form class="admin-form" id="adminSetupForm" hidden>
+          <p class="admin-note">Os administradores são criados no Supabase Auth, na secção Utilizadores do painel.</p>
         </form>
 
         <div class="admin-warning">
-          <strong>Demonstração local.</strong> O login e os dados ficam guardados apenas neste browser e não protegem o site publicamente. Não uses uma palavra-passe real.
+          <strong>Acesso protegido.</strong> A sessão é gerida pelo Supabase Auth e todas as alterações ficam guardadas na base de dados.
         </div>
-        <button class="admin-link-btn" id="resetDemo" type="button">Repor demonstração</button>
+        <button class="admin-link-btn" id="resetDemo" type="button" hidden>Repor demonstração</button>
       </div>
     </section>
 
@@ -140,7 +136,6 @@
             </div>
             <div class="admin-actions">
               <button class="btn btn-solid btn-sm" type="button" data-action="add-product">Adicionar produto</button>
-              <button class="admin-link-btn" type="button" id="resetCatalog">Repor catálogo original</button>
             </div>
           </div>
           <div class="admin-card admin-table-card">
@@ -233,22 +228,19 @@
             </div>
           </div>
           <form class="admin-card admin-form" id="userForm" novalidate>
-            <h3>Adicionar utilizador</h3>
+            <h3>Adicionar administrador</h3>
             <div class="field-row">
-              <label class="field"><span>Nome</span><input type="text" name="name" autocomplete="off" required /></label>
+              <label class="field"><span>Email</span><input type="email" name="email" autocomplete="off" required /></label>
               <label class="field"><span>Palavra-passe</span><input type="password" name="password" autocomplete="new-password" minlength="6" required /></label>
             </div>
-            <label class="field"><span>Função</span>
-              <select name="role"><option value="editor">Editor</option><option value="admin">Administrador</option></select>
-            </label>
+            <p class="admin-hint">O novo administrador recebe um email de confirmação do Supabase antes de poder entrar.</p>
             <p class="admin-error" id="userError" role="alert" hidden></p>
             <div class="admin-form-actions">
-              <button class="btn btn-solid" type="submit">Adicionar utilizador</button>
+              <button class="btn btn-solid" type="submit">Adicionar administrador</button>
             </div>
           </form>
           <form class="admin-card admin-form" id="passwordForm" novalidate>
             <h3>Alterar a minha palavra-passe</h3>
-            <label class="field"><span>Palavra-passe atual</span><input type="password" name="current" autocomplete="current-password" required /></label>
             <div class="field-row">
               <label class="field"><span>Nova palavra-passe</span><input type="password" name="password" autocomplete="new-password" minlength="6" required /></label>
               <label class="field"><span>Confirmar</span><input type="password" name="confirm" autocomplete="new-password" minlength="6" required /></label>
@@ -272,7 +264,7 @@
               <button class="admin-link-btn" type="button" data-action="orders-clear-read">Apagar lidos</button>
             </div>
           </div>
-          <p class="admin-hint">Pedidos enviados nos formulários deste browser. Para receber pedidos de todos os visitantes é necessário um backend.</p>
+          <p class="admin-hint">Pedidos, cotações de ouro e mensagens recebidos de todos os visitantes, guardados no Supabase.</p>
           <div class="admin-orders" id="ordersList"></div>
         </section>
 
@@ -334,8 +326,12 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="js/config.js?v=20261129b"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/db.js?v=20261129b"></script>
+  <script src="js/admin-cloud.js?v=20261129c"></script>
   <script src="js/store.js?v=20261127a"></script>
-  <script src="js/main.js?v=20261127b"></script>
-  <script src="js/admin.js?v=20261127b"></script>
+  <script src="js/main.js?v=20261129b"></script>
+  <script src="js/admin.js?v=20261129c"></script>
 </body>
 </html>
