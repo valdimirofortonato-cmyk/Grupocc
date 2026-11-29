@@ -72,12 +72,12 @@
   - Para o GCM funcionar, o PATH da shell precisa de incluir:
     `D:\ferramentas\git\cmd;D:\ferramentas\git\ucrt64\bin`
 
-### Push (falhou — pendente de autenticação)
-- O `git push -u origin main` iniciado em segundo plano terminou com erro:
-  `fatal: User cancelled dialog.` / `could not read Username for 'https://github.com'`.
-- **Nada foi enviado para o GitHub.** Os dois commits existem apenas no repositório local.
-- Não há chaves SSH nem GitHub CLI instaladas; o `credential.helper = manager` continua configurado.
-- Para resolver: executar o push num PowerShell visível e **autorizar a janela do GitHub quando aparecer**, sem cancelar.
+### Push (concluído com sucesso)
+- Autenticação feita via Git Credential Manager (`credential.helper = manager`); não há chaves SSH nem GitHub CLI.
+- O repositório remoto já continha um commit inicial (`4a009b5 Create teste.txt`, com o ficheiro `Grupo-cc/teste.txt`). Foi integrado com:
+  `git merge origin/main --allow-unrelated-histories --no-edit` (sem conflitos; ficheiro do utilizador preservado).
+- `git push -u origin main` concluído: `4a009b5..6068946 main -> main`.
+- `main` passou a tracking de `origin/main`; `git status` limpo.
 
 > ⚠️ Erro já encontrado e explicado: copiar os comandos com os placeholders literais `<utilizador>/<repo>` falha em PowerShell porque `<` é operador de redireção. Usar sempre o URL real.
 
@@ -106,7 +106,7 @@ git -C D:/projetos/grupo-cc ls-remote origin refs/heads/main
 
 ## 4. Próximos passos
 
-1. **Confirmar o push** (ver secção 3). Se falhar por autenticação, concluir o login do GitHub na janela do Git Credential Manager e repetir o push.
+1. **Push já concluído** — o código está no GitHub. Para futuras atualizações: editar, commitar e fazer `git push` (o tracking já está configurado).
 2. **Publicar no Vercel:**
    - Vercel → *New Project* → *Import from Git* → GitHub → repositório `Grupocc`.
    - É site estático: **sem build command**; framework “Other”; raiz do projeto = `./`.
