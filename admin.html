@@ -19,8 +19,8 @@
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
     })();
   </script>
-  <link rel="stylesheet" href="css/style.css?v=20261129a" />
-  <link rel="stylesheet" href="css/admin.css?v=20261129a" />
+  <link rel="stylesheet" href="css/style.css?v=20261201e" />
+  <link rel="stylesheet" href="css/admin.css?v=20261201a" />
 </head>
 <body class="admin-page" data-page="admin">
 
@@ -135,6 +135,7 @@
               <h2 class="display-sm">Produtos</h2>
             </div>
             <div class="admin-actions">
+              <button class="btn btn-outline btn-sm" type="button" data-action="sync-catalog">Sincronizar com js/produtos.js</button>
               <button class="btn btn-solid btn-sm" type="button" data-action="add-product">Adicionar produto</button>
             </div>
           </div>
@@ -293,11 +294,15 @@
               <option value="macbooks">MacBook</option>
               <option value="airpods">AirPods</option>
               <option value="acessorios">Acessório</option>
+              <option value="samsung">Samsung</option>
               <option value="team">Camisola</option>
             </select>
           </label>
           <label class="field"><span>Condição</span>
             <select name="condition"><option value="novo">Novo</option><option value="usado">Usado</option></select>
+          </label>
+          <label class="field"><span>Disponibilidade</span>
+            <select name="available"><option value="true">Disponível</option><option value="false">Esgotado</option></select>
           </label>
         </div>
         <div class="field-row">
@@ -305,7 +310,9 @@
           <label class="field"><span>Preço</span><input type="text" name="price" placeholder="1 299 000 Kz" /></label>
         </div>
         <div id="price-caps" style="display:none;">
-          <p class="admin-hint">Preços por capacidade (iPhone). Deixe em branco se não se aplicar.</p>
+          <p class="admin-hint">Preços por capacidade (iPhone/Samsung). Deixe em branco se não se aplicar.</p>
+          <div class="field-row"><label class="field"><span>64 GB</span><input type="text" name="price_cap64" placeholder="— Kz" /></label></div>
+          <div class="field-row"><label class="field"><span>128 GB</span><input type="text" name="price_cap128" placeholder="— Kz" /></label></div>
           <div class="field-row"><label class="field"><span>256 GB</span><input type="text" name="price_cap256" placeholder="— Kz" /></label></div>
           <div class="field-row"><label class="field"><span>512 GB</span><input type="text" name="price_cap512" placeholder="— Kz" /></label></div>
           <div class="field-row"><label class="field"><span>1 TB</span><input type="text" name="price_cap1tb" placeholder="— Kz" /></label></div>
@@ -324,14 +331,47 @@
     </div>
   </div>
 
+  <!-- ══════════ MODAL DE SINCRONIZAÇÃO DO CATÁLOGO ══════════ -->
+  <div class="admin-modal" id="catalogSyncModal" hidden>
+    <div class="admin-modal-card admin-sync-card" role="dialog" aria-modal="true" aria-labelledby="catalogSyncTitle">
+      <button class="admin-modal-close" id="catalogSyncClose" type="button" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="admin-modal-head">
+        <span class="kicker">Catálogo</span>
+        <h2 id="catalogSyncTitle">Sincronizar com js/produtos.js</h2>
+      </div>
+      <p class="admin-note">Lê o catálogo local e atualiza o Supabase. O <code>id</code> de cada produto é usado como chave estável; o Supabase continua a ser a fonte principal do site.</p>
+      <div class="admin-sync-source" id="catalogSyncSource"></div>
+      <label class="admin-switch admin-sync-remove">
+        <input type="checkbox" id="catalogSyncRemove" />
+        <span class="admin-switch-ui" aria-hidden="true"></span>
+        <span>
+          <strong>Remover do Supabase os produtos que não estão no ficheiro</strong>
+          <small id="catalogSyncRemoveHint">Desligado por defeito. Os produtos fora do ficheiro são mantidos.</small>
+        </span>
+      </label>
+      <div class="admin-sync-summary" id="catalogSyncSummary" aria-live="polite">
+        <p class="admin-sync-loading">A preparar a pré-visualização…</p>
+      </div>
+      <div class="admin-sync-lists" id="catalogSyncLists"></div>
+      <p class="admin-error" id="catalogSyncError" role="alert" hidden></p>
+      <div class="admin-modal-actions">
+        <button class="btn btn-outline" type="button" id="catalogSyncCancel">Cancelar</button>
+        <button class="btn btn-solid" type="button" id="catalogSyncRun" disabled>Sincronizar agora</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/config.js?v=20261129b"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/db.js?v=20261129b"></script>
-  <script src="js/admin-cloud.js?v=20261129c"></script>
+  <script src="js/db.js?v=20261201a"></script>
+  <script src="js/admin-cloud.js?v=20261201a"></script>
   <script src="js/store.js?v=20261127a"></script>
-  <script src="js/main.js?v=20261129b"></script>
-  <script src="js/admin.js?v=20261129c"></script>
+  <script src="js/produtos.js?v=20261201b"></script>
+  <script src="js/main.js?v=20261201e"></script>
+  <script src="js/admin.js?v=20261201a"></script>
 </body>
 </html>

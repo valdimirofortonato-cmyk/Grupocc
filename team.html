@@ -18,7 +18,7 @@
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
     })();
   </script>
-  <link rel="stylesheet" href="css/style.css?v=20261129a" />
+  <link rel="stylesheet" href="css/style.css?v=20261201e" />
 </head>
 <body data-page="team">
 
@@ -298,9 +298,10 @@
 
   <script src="js/config.js?v=20261129b"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/db.js?v=20261129b"></script>
+  <script src="js/db.js?v=20261201a"></script>
   <script src="js/store.js?v=20261127a"></script>
-  <script src="js/main.js?v=20261129b"></script>
+  <script src="js/produtos.js?v=20261201b"></script>
+  <script src="js/main.js?v=20261201e"></script>
   <script>
     (function () {
       'use strict';
@@ -308,37 +309,46 @@
 
       if (!grid || typeof PRODUCTS === 'undefined') return;
 
-      var items = PRODUCTS.filter(function (p) { return p.cat === 'team'; });
-
-      grid.innerHTML = items.map(function (p) {
-        return '<article class="product-card team-card" data-id="' + p.id + '" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ver detalhes de ' + p.name + '">'
-          + '<div class="product-visual"><span class="badge badge-novo">Novo</span>' + deviceArt('team', p.image, p.art) + '</div>'
-          + '<div class="product-body">'
-            + '<span class="product-cat">Camisola</span>'
-            + '<h3 class="product-name">' + p.name + '</h3>'
-            + '<span class="product-spec">' + p.spec + '</span>'
-            + '<p class="team-card-desc">' + (p.desc || productDescription(p)) + '</p>'
-            + '<div class="product-foot">'
-              + '<span class="product-price">' + p.price + '</span>'
-              + '<span class="product-details">Ver detalhes <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'
-            + '</div>'
-          + '</div>'
-        + '</article>';
-      }).join('');
-
       function openCard(card) {
         var p = typeof productById === 'function' ? productById(card.dataset.id) : null;
         if (p && typeof openProductModal === 'function') openProductModal(p);
       }
 
-      Array.prototype.forEach.call(grid.querySelectorAll('.product-card'), function (card) {
-        card.addEventListener('click', function () { openCard(card); });
-        card.addEventListener('keydown', function (e) {
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          e.preventDefault();
-          openCard(card);
+      function render() {
+        var items = PRODUCTS.filter(function (p) { return p.cat === 'team'; });
+
+        grid.innerHTML = items.map(function (p) {
+          var soldOut = p.available === false;
+          var badge = soldOut
+            ? '<span class="badge badge-esgotado">Esgotado</span>'
+            : '<span class="badge badge-novo">Novo</span>';
+          return '<article class="product-card team-card' + (soldOut ? ' is-soldout' : '') + '" data-id="' + p.id + '" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ver detalhes de ' + p.name + '">'
+            + '<div class="product-visual">' + badge + deviceArt('team', p.image, p.art) + '</div>'
+            + '<div class="product-body">'
+              + '<span class="product-cat">Camisola</span>'
+              + '<h3 class="product-name">' + p.name + '</h3>'
+              + '<span class="product-spec">' + p.spec + '</span>'
+              + '<p class="team-card-desc">' + (p.desc || productDescription(p)) + '</p>'
+              + '<div class="product-foot">'
+                + '<span class="product-price">' + p.price + '</span>'
+                + '<span class="product-details">' + (soldOut ? 'Esgotado' : 'Ver detalhes') + ' <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'
+              + '</div>'
+            + '</div>'
+          + '</article>';
+        }).join('');
+
+        Array.prototype.forEach.call(grid.querySelectorAll('.product-card'), function (card) {
+          card.addEventListener('click', function () { openCard(card); });
+          card.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            openCard(card);
+          });
         });
-      });
+      }
+
+      render();
+      window.addEventListener('gc:products-updated', render);
     })();
   </script>
 </body>

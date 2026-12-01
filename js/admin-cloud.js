@@ -99,6 +99,8 @@
   }
 
   var CAP_KEYS = {
+    price_cap64: '64 GB',
+    price_cap128: '128 GB',
     price_cap256: '256 GB',
     price_cap512: '512 GB',
     price_cap1tb: '1 TB',
@@ -124,11 +126,266 @@
     return found ? found.slug : 'acessorios';
   }
 
+  /* ─── SINCRONIZAÇÃO COM js/produtos.js ─────────────────── */
+  function catalogProducts() {
+    var list = global.GC_PRODUTOS;
+    return Array.isArray(list) ? list : [];
+  }
+
+  function legacyId(row) {
+    var specs = row && row.especificacoes;
+    if (!specs || specs.legacy_id === undefined || specs.legacy_id === null) return '';
+    return String(specs.legacy_id);
+  }
+
+  function syncSpec(item) {
+    var parts = [];
+    if (item.armazenamento) parts.push(String(item.armazenamento).trim());
+    if (item.bateria) parts.push('Bateria ' + String(item.bateria).trim());
+    if (item.detalhes) parts.push(String(item.detalhes).trim());
+    return parts.join(' · ');
+  }
+
+  function syncPrice(item) {
+    var parsed = parseMoney(item.preco);
+    return parsed || { preco_kz: null, preco_a_confirmar: true };
+  }
+
+  function syncCaps(item) {
+    var caps = {};
+    var source = item.precosCapacidade;
+    if (!source || typeof source !== 'object') return caps;
+    Object.keys(source).forEach(function (cap) {
+      var parsed = parseMoney(source[cap]);
+      if (parsed && parsed.preco_kz !== null) caps[cap] = parsed.preco_kz;
+    });
+    return caps;
+  }
+
+  function syncBrand(item) {
+    var brand = String(item.marca || '').trim();
+    if (brand) return brand;
+    if (item.categoria === 'samsung') return 'Samsung';
+    if (item.categoria === 'team') return 'Representa o Teu Team';
+    return 'Apple';
+  }
+
+  function buildSyncRow(item, existing, noveltyOrder) {
+    var old = existing || {};
+    var specs = old.especificacoes && typeof old.especificacoes === 'object'
+      ? Object.assign({}, old.especificacoes) : {};
+    var price = syncPrice(item);
+    var caps = syncCaps(item);
+    var isNew = !existing;
+
+    specs.legacy_id = item.id;
+    specs.marca = syncBrand(item);
+    specs.armazenamento = String(item.armazenamento || '');
+    specs.bateria = String(item.bateria || '');
+    specs.detalhes = String(item.detalhes || '');
+    specs.spec = syncSpec(item);
+    specs.preco_texto_original = price.preco_a_confirmar ? 'Preço a confirmar' : formatKz(price.preco_kz);
+    if (Object.keys(caps).length) specs.precos_capacidade = caps;
+    else delete specs.precos_capacidade;
+
+    return {
+      id: old.id || uuid(),
+      nome: String(item.nome || '').trim(),
+      slug: old.slug || (slugify(item.nome) + '-' + uuid().slice(0, 8)),
+      category_id: categoryId(item.categoria) || old.category_id || null,
+      estado: item.novo === false ? 'usado' : 'novo',
+      preco_kz: price.preco_kz,
+      preco_a_confirmar: !!price.preco_a_confirmar,
+      descricao: item.descricao ? String(item.descricao).trim() : null,
+      especificacoes: specs,
+      imagem_principal: item.imagem ? String(item.imagem).trim() : (old.imagem_principal || null),
+      stock: item.disponivel === false ? 0 : 1,
+      /* No ficheiro, destaque marca as novidades da montra. Em registos
+         existentes preservamos a organização atual; novos produtos com
+         destaque: true entram diretamente como novidade. */
+      destaque: isNew ? !!item.destaque : !!old.destaque,
+      novidade: isNew ? !!item.destaque : !!old.novidade,
+      ordem_novidade: isNew && item.destaque ? noveltyOrder : (old.ordem_novidade || 0),
+      ativo: old.ativo === undefined ? true : !!old.ativo
+    };
+  }
+
+  function buildCatalogPlan() {
+    var list = catalogProducts();
+    var byLegacy = {};
+    var plan = { source: list.length, create: [], update: [], remove: [], invalid: [] };
+    var seen = {};
+    var noveltyOrder = cache.products.reduce(function (max, row) {
+      return Math.max(max, Number(row.ordem_novidade) || 0);
+    }, 0);
+
+    cache.products.forEach(function (row) {
+      var key = legacyId(row);
+      if (key && !byLegacy[key]) byLegacy[key] = row;
+    });
+
+    list.forEach(function (item) {
+      var key = item && item.id !== undefined && item.id !== null ? String(item.id) : '';
+      var name = item && item.nome ? String(item.nome).trim() : '';
+      if (!key) {
+        plan.invalid.push({ id: '', nome: name || '(sem nome)', error: 'O produto não tem id.' });
+        return;
+      }
+      if (seen[key]) {
+        plan.invalid.push({ id: item.id, nome: name || '(sem nome)', error: 'O id «' + key + '» está repetido no ficheiro.' });
+        return;
+      }
+      seen[key] = true;
+
+      if (!categoryId(item.categoria)) {
+        plan.invalid.push({ id: item.id, nome: name || '(sem nome)', error: 'A categoria «' + (item.categoria || '—') + '» não existe no Supabase.' });
+        return;
+      }
+      if (!name) {
+        plan.invalid.push({ id: item.id, nome: '(sem nome)', error: 'O produto não tem nome.' });
+        return;
+      }
+
+      var existing = byLegacy[key] || null;
+      if (!existing && item.destaque) noveltyOrder += 1;
+      var row = buildSyncRow(item, existing, noveltyOrder);
+      if (existing) plan.update.push({ item: item, existing: existing, row: row });
+      else plan.create.push({ item: item, row: row });
+    });
+
+    cache.products.forEach(function (row) {
+      var key = legacyId(row);
+      if (!key || !seen[key]) {
+        plan.remove.push({
+          id: row.id,
+          legacyId: key || null,
+          nome: row.nome || '(sem nome)'
+        });
+      }
+    });
+
+    plan.remove.sort(function (a, b) { return String(a.nome).localeCompare(String(b.nome)); });
+    return plan;
+  }
+
+  function publicCatalogPlan(plan) {
+    function item(entry) {
+      return {
+        id: entry.item.id,
+        nome: String(entry.item.nome || '').trim(),
+        categoria: entry.item.categoria || ''
+      };
+    }
+    return {
+      source: plan.source,
+      create: plan.create.map(item),
+      update: plan.update.map(item),
+      remove: plan.remove.slice(),
+      invalid: plan.invalid.slice(),
+      counts: {
+        create: plan.create.length,
+        update: plan.update.length,
+        remove: plan.remove.length,
+        invalid: plan.invalid.length
+      }
+    };
+  }
+
+  async function previewCatalogSync() {
+    if (!currentUser) throw new Error('Sessão de administrador necessária.');
+    await load();
+    return publicCatalogPlan(buildCatalogPlan());
+  }
+
+  function errorText(error) {
+    if (!error) return 'Erro desconhecido.';
+    return String(error.message || error.error_description || error.details || error.hint || error);
+  }
+
+  async function syncCatalog(options) {
+    if (!currentUser) throw new Error('Sessão de administrador necessária.');
+    var removeMissing = !!(options && options.removeMissing);
+    await load();
+
+    var plan = buildCatalogPlan();
+    var results = [];
+    var okCount = 0;
+    var errorCount = 0;
+
+    function record(action, id, nome, error) {
+      var ok = !error;
+      results.push({ action: action, id: id, nome: nome, ok: ok, error: ok ? '' : errorText(error) });
+      if (ok) okCount += 1;
+      else errorCount += 1;
+    }
+
+    plan.invalid.forEach(function (entry) {
+      record('invalid', entry.id, entry.nome, entry.error);
+    });
+
+    var writes = plan.create.map(function (entry) { return { action: 'create', entry: entry }; })
+      .concat(plan.update.map(function (entry) { return { action: 'update', entry: entry }; }));
+
+    for (var i = 0; i < writes.length; i += 1) {
+      var write = writes[i];
+      var row = write.entry.row;
+      try {
+        if (write.entry.item.imagem) {
+          row.imagem_principal = await uploadImageIfNeeded(write.entry.item.imagem) || null;
+        }
+        var res = await client.from('products').upsert(row);
+        if (res.error) throw res.error;
+        record(write.action, write.entry.item.id, row.nome, null);
+      } catch (error) {
+        record(write.action, write.entry.item.id, row.nome, error);
+      }
+    }
+
+    if (removeMissing) {
+      for (var d = 0; d < plan.remove.length; d += 1) {
+        var target = plan.remove[d];
+        try {
+          var del = await client.from('products').delete().eq('id', target.id);
+          if (del.error) throw del.error;
+          record('remove', target.legacyId || target.id, target.nome, null);
+        } catch (error) {
+          record('remove', target.legacyId || target.id, target.nome, error);
+        }
+      }
+    }
+
+    var reloadError = '';
+    try {
+      await load();
+    } catch (error) {
+      reloadError = errorText(error);
+    }
+
+    return {
+      ok: errorCount === 0 && !reloadError,
+      removeMissing: removeMissing,
+      counts: {
+        create: plan.create.length,
+        update: plan.update.length,
+        remove: removeMissing ? plan.remove.length : 0,
+        removeCandidates: plan.remove.length,
+        invalid: plan.invalid.length
+      },
+      total: results.length,
+      okCount: okCount,
+      errorCount: errorCount,
+      reloadError: reloadError,
+      results: results
+    };
+  }
+
   function mapProduct(row) {
     var specs = row.especificacoes || {};
     var caps = specs.precos_capacidade || {};
     var priceCaps = {};
 
+    if (caps['64 GB']) priceCaps.price_cap64 = formatKz(caps['64 GB']);
+    if (caps['128 GB']) priceCaps.price_cap128 = formatKz(caps['128 GB']);
     if (caps['256 GB']) priceCaps.price_cap256 = formatKz(caps['256 GB']);
     if (caps['512 GB']) priceCaps.price_cap512 = formatKz(caps['512 GB']);
     if (caps['1 TB']) priceCaps.price_cap1tb = formatKz(caps['1 TB']);
@@ -137,12 +394,14 @@
     return {
       id: row.id,
       cat: categorySlug(row.category_id),
+      brand: specs.marca || (categorySlug(row.category_id) === 'samsung' ? 'Samsung' : (categorySlug(row.category_id) === 'team' ? 'Representa o Teu Team' : 'Apple')),
       name: row.nome,
       spec: specs.spec || '',
       price: row.preco_a_confirmar ? 'Preço a confirmar' : formatKz(row.preco_kz),
       priceValue: row.preco_kz,
       priceCaps: priceCaps,
       condition: row.estado || 'novo',
+      available: Number(row.stock) > 0,
       image: row.imagem_principal || '',
       desc: row.descricao || '',
       novidade: !!row.novidade,
@@ -225,7 +484,7 @@
   async function load() {
     var results = await Promise.all([
       client.from('categories').select('id,slug,nome,ordem,ativa').order('ordem'),
-      client.from('products').select('id,nome,slug,category_id,estado,preco_kz,preco_a_confirmar,descricao,especificacoes,imagem_principal,destaque,novidade,ordem_novidade,ativo,created_at'),
+      client.from('products').select('id,nome,slug,category_id,estado,preco_kz,preco_a_confirmar,descricao,especificacoes,imagem_principal,stock,destaque,novidade,ordem_novidade,ativo,created_at'),
       client.from('site_settings').select('chave,valor,ativo'),
       client.from('orders').select('id,nome_cliente,telefone,notas,total_kz,status,created_at').order('created_at', { ascending: false }),
       client.from('gold_quotes').select('id,tipo_peca,quilates,peso_g,contacto,estado,created_at').order('created_at', { ascending: false }),
@@ -364,6 +623,8 @@
       ? Object.assign({}, old.especificacoes) : {};
 
     specs.spec = String(item.spec || '');
+    var brand = item.brand || (item.cat === 'samsung' ? 'Samsung' : (item.cat === 'team' ? 'Representa o Teu Team' : 'Apple'));
+    if (brand) specs.marca = brand;
     var caps = parseCaps(item.priceCaps);
     if (Object.keys(caps).length) specs.precos_capacidade = caps;
     else delete specs.precos_capacidade;
@@ -379,7 +640,9 @@
       descricao: item.desc || null,
       especificacoes: specs,
       imagem_principal: null,
-      stock: old.stock === undefined ? 1 : old.stock,
+      stock: item.available === undefined
+        ? (old.stock === undefined ? 1 : old.stock)
+        : (item.available ? 1 : 0),
       destaque: !!old.destaque,
       novidade: !!isNovelty,
       ordem_novidade: isNovelty ? index + 1 : 0,
@@ -563,6 +826,9 @@
     getProducts: getProducts,
     saveProducts: saveProducts,
     resetProducts: resetProducts,
+
+    previewCatalogSync: previewCatalogSync,
+    syncCatalog: syncCatalog,
 
     loadNovelties: loadNovelties,
     getNovelties: getNovelties,

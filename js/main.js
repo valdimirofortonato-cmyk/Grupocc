@@ -1,8 +1,7 @@
 ﻿/* ══════════════════════════════════════════════════════════
-   GRUPO CC — Apple World
-   Interface: tema claro/escuro, navegação, catálogo
-   (pesquisa + filtros), carrosséis "motion cards" e
-   detalhe do produto em modal.
+   GRUPO CC — catálogo e interface
+   Tema claro/escuro, navegação, catálogo (pesquisa + filtros),
+   carrosséis "motion cards" e detalhe do produto em modal.
    ══════════════════════════════════════════════════════════ */
 
 'use strict';
@@ -141,100 +140,63 @@ if (contactForm) {
 }
 
 /* ══════════════════════════════════════════════════════
-   CATÁLOGO — dados de exemplo
+   CATÁLOGO — produtos de js/produtos.js
    ══════════════════════════════════════════════════════ */
 var ICONS = {
   iphones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.8"/><path d="M10.5 5h3"/></svg>',
   macbooks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="10.5" rx="1.6"/><path d="M2.5 18.5h19"/></svg>',
   airpods: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10a5 5 0 0 1 5-5 5 5 0 0 1 5 5v3a3 3 0 0 1-3 3h-1v4a2 2 0 0 1-4 0v-12"/></svg>',
   acessorios: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M12 3v5M8 8h8l1.2 5.5a3.5 3.5 0 0 1-3.4 4.2h-3.6a3.5 3.5 0 0 1-3.4-4.2L8 8Z"/><path d="M12 17.7V21"/></svg>',
+  samsung: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="3.2"/><path d="M9.5 5.2h5"/><circle cx="12" cy="18.4" r=".9"/></svg>',
   team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 5 5.5 3 9.5l2.8 1.4L7.2 8v11.5h9.6V8l1.4 2.9L21 9.5l-2-4L16 4a4 4 0 0 1-8 0Z"/></svg>'
 };
 
-var PRODUCTS = [
-  { id: 17, cat: 'iphones', name: 'iPhone 18 Pro Max', spec: '256 GB · 512 GB · 1 TB · 2 TB · Burgundy', price: '2 255 000 Kz', condition: 'novo', image: 'assets/produtos/iphone-18-pro-max.png', priceCaps: { price_cap256: '2 255 000 Kz', price_cap512: '2 490 000 Kz', price_cap1tb: '3 180 000 Kz', price_cap2tb: '3 500 000 Kz' }, desc: 'Novo, selado e com garantia. Capacidades e preços: 256 GB — 2 255 000 Kz; 512 GB — 2 490 000 Kz; 1 TB — 3 180 000 Kz; 2 TB — 3 500 000 Kz. Confirma a capacidade e a disponibilidade connosco.' },
-  { id: 48, cat: 'iphones', name: 'iPhone 18 Pro', spec: '256 GB · 512 GB', price: '2 000 000 Kz', condition: 'novo', image: 'assets/iphone-18-pro-novidade.png', priceCaps: { price_cap256: '2 000 000 Kz', price_cap512: '2 320 000 Kz' }, desc: 'Novo, selado e com garantia. Capacidades e preços: 256 GB — 2 000 000 Kz; 512 GB — 2 320 000 Kz. Confirma a capacidade e a disponibilidade connosco.' },
-  { id: 22, cat: 'iphones', name: 'iPhone 18 Duo', spec: '256 GB · 512 GB · Dobrável', price: '3 220 000 Kz', condition: 'novo', image: 'assets/produtos/iphone-duo.png', desc: 'Novo, selado e com garantia. Dobrável, disponível em 256 GB por 3 220 000 Kz e 512 GB por 3 750 000 Kz. Confirma a capacidade e a disponibilidade connosco.' },
-  { id: 49, cat: 'iphones', name: 'iPhone 17 Pro Max', spec: '256 GB · 512 GB · 1 TB', price: '1 720 000 Kz', condition: 'novo', image: 'assets/iphone-17-pro-max-blue.png', desc: 'Novo, selado e com garantia. Capacidades e preços: 256 GB — 1 720 000 Kz; 512 GB — 1 950 000 Kz; 1 TB — 2 150 000 Kz. Confirma a capacidade e a disponibilidade connosco.' },
-  { id: 33, cat: 'iphones', name: 'iPhone 17 Pro', spec: '256 GB · 512 GB', price: '1 650 000 Kz', condition: 'novo', image: 'assets/produtos/iphone-17-pro.png', priceCaps: { price_cap256: '1 650 000 Kz', price_cap512: '1 760 000 Kz' }, desc: 'Novo, selado e com garantia. Capacidades e preços: 256 GB — 1 650 000 Kz; 512 GB — 1 760 000 Kz. Confirma a capacidade e a disponibilidade connosco.' },
-  { id: 50, cat: 'iphones', name: 'iPhone 17', spec: '256 GB', price: '1 200 000 Kz', condition: 'novo', image: 'assets/produtos/iphone-17-pro.png', desc: 'Novo, selado e com garantia. Disponível em 256 GB por 1 200 000 Kz. Confirma a disponibilidade connosco.' },
-  { id: 51, cat: 'iphones', name: 'iPhone 17 Air', spec: '256 GB', price: '1 250 000 Kz', condition: 'novo', image: 'assets/produtos/iphone-17-pro.png', desc: 'Novo, selado e com garantia. Disponível em 256 GB por 1 250 000 Kz. Confirma a disponibilidade connosco.' },
-  { id: 1, cat: 'iphones', name: 'iPhone 16 Pro Max', spec: '256 GB · Titânio deserto', price: '1 350 000 Kz', condition: 'novo', image: 'assets/produtos/iphone-16-pro-max.png', desc: 'Novo, selado e com garantia. Disponível em 256 GB por 1 350 000 Kz. Confirma a disponibilidade connosco.' },
-  { id: 52, cat: 'iphones', name: 'iPhone 16 Pro', spec: '128 GB · 256 GB', price: '1 150 000 Kz', condition: 'novo', image: 'assets/produtos/iphone-16-pro-max.png', desc: 'Novo, selado e com garantia. Capacidades e preços: 128 GB — 1 150 000 Kz; 256 GB — 1 220 000 Kz. Confirma a capacidade e a disponibilidade connosco.' },
-  { id: 53, cat: 'iphones', name: 'iPhone 16 Plus', spec: '128 GB · 256 GB', price: '1 100 000 Kz', condition: 'novo', image: 'assets/produtos/iphone-16-pro-max.png', desc: 'Novo, selado e com garantia. Capacidades e preços: 128 GB — 1 100 000 Kz; 256 GB — 1 180 000 Kz. Confirma a capacidade e a disponibilidade connosco.' },
-  { id: 54, cat: 'iphones', name: 'iPhone 15 Pro Max', spec: '256 GB', price: 'Preço a confirmar', condition: 'novo', image: 'assets/produtos/iphone-15-pro.png', desc: 'Novo, selado e com garantia. Disponível em 256 GB, com preço a confirmar. Fala connosco para saberes o valor atualizado.' },
-  { id: 2, cat: 'iphones', name: 'iPhone 15 Pro', spec: '256 GB · Titânio natural · 98% bateria', price: '749 000 Kz', condition: 'usado', image: 'assets/produtos/iphone-15-pro.png', desc: 'Usado verificado pela Grupo CC, com 98% de bateria e tudo funcional. Confirma o estado e a disponibilidade antes de comprar.' },
-  { id: 18, cat: 'iphones', name: 'iPhone 14 Pro Max', spec: '256 GB · Roxo profundo · Selado', price: '899 000 Kz', condition: 'novo', image: 'assets/produtos/iphone-14-pro-max.png', desc: 'Novo, selado e com garantia. Disponível em 256 GB por 899 000 Kz. Confirma a disponibilidade connosco.' },
-  { id: 3, cat: 'iphones', name: 'iPhone 14', spec: '256 GB · Bateria 83%', price: '430 000 Kz', condition: 'usado', image: 'assets/produtos/iphone-14.png', desc: 'Usado verificado pela Grupo CC, com 256 GB, 83% de bateria e tudo funcional. Confirma o estado e a disponibilidade antes de comprar.' },
-  { id: 19, cat: 'iphones', name: 'iPhone 13 Pro Max', spec: '256 GB · Azul Sierra · 92% bateria', price: '549 000 Kz', condition: 'usado', image: 'assets/produtos/iphone-13-pro-max.png', desc: 'Usado verificado pela Grupo CC, com 92% de bateria e tudo funcional. Confirma o estado e a disponibilidade antes de comprar.' },
-  { id: 4, cat: 'iphones', name: 'iPhone 13', spec: '128 GB · Bateria 97%', price: '390 000 Kz', condition: 'usado', image: 'assets/produtos/iphone-13.png', desc: 'Usado verificado pela Grupo CC, com 128 GB, 97% de bateria e tudo funcional. Confirma o estado e a disponibilidade antes de comprar.' },
-  { id: 20, cat: 'iphones', name: 'iPhone 12', spec: '64 GB · 128 GB', price: '250 000 Kz', condition: 'usado', image: 'assets/produtos/iphone-12.png', desc: 'Usado verificado pela Grupo CC e totalmente funcional. Capacidades e preços: 64 GB com 75% de bateria — 250 000 Kz; 128 GB com 77% de bateria — 270 000 Kz. Confirma o estado e a disponibilidade antes de comprar.' },
-  { id: 55, cat: 'iphones', name: 'iPhone 12 Pro', spec: '128 GB · Bateria 80%', price: '370 000 Kz', condition: 'usado', image: 'assets/produtos/iphone-13-pro-max.png', desc: 'Usado verificado pela Grupo CC, com 128 GB, 80% de bateria e tudo funcional. Confirma o estado e a disponibilidade antes de comprar.' },
-  { id: 21, cat: 'iphones', name: 'iPhone XR', spec: '64 GB · Bateria 97%', price: '190 000 Kz', condition: 'usado', image: 'assets/produtos/iphone-xr.png', desc: 'Usado verificado pela Grupo CC, com 64 GB, 97% de bateria e tudo funcional. Confirma o estado e a disponibilidade antes de comprar.' },
-  { id: 56, cat: 'iphones', name: 'iPhone 11', spec: '64 GB · Bateria 74%', price: '200 000 Kz', condition: 'usado', image: 'assets/produtos/iphone-12.png', desc: 'Usado verificado pela Grupo CC, com 64 GB, 74% de bateria e tudo funcional. Confirma o estado e a disponibilidade antes de comprar.' },
-  { id: 5, cat: 'macbooks', name: 'MacBook Air M3', spec: '13" · 16/256 GB · Starlight', price: '1 199 000 Kz', condition: 'novo', image: 'assets/produtos/macbook-air-m3.png' },
-  { id: 6, cat: 'macbooks', name: 'MacBook Pro 14" M3', spec: '16/512 GB · Cinza espacial', price: '1 689 000 Kz', condition: 'usado', image: 'assets/produtos/macbook-pro-14-m3.png' },
-  { id: 23, cat: 'macbooks', name: 'MacBook Pro 14" M1 Pro', spec: '16/512 GB · Prata', price: '1 149 000 Kz', condition: 'usado', image: 'assets/produtos/macbook-pro-14-m1-pro.png' },
-  { id: 24, cat: 'macbooks', name: 'MacBook Pro 13" M1', spec: '8/256 GB · Prata · Touch Bar', price: '849 000 Kz', condition: 'usado', image: 'assets/produtos/macbook-pro.png' },
-  { id: 7, cat: 'macbooks', name: 'MacBook Air M1', spec: '8/256 GB · Cinza espacial', price: '799 000 Kz', condition: 'usado', image: 'assets/produtos/macbook-air-m1.png' },
-  { id: 8, cat: 'airpods', name: 'AirPods Pro 2', spec: 'Com estojo MagSafe (USB-C)', price: '279 000 Kz', condition: 'novo', image: 'assets/produtos/airpods-pro-2.png' },
-  { id: 25, cat: 'airpods', name: 'AirPods 4.ª geração', spec: 'Estojo de carga USB-C', price: '149 000 Kz', condition: 'novo', image: 'assets/produtos/airpods-4.png' },
-  { id: 9, cat: 'airpods', name: 'AirPods 3.ª geração', spec: 'Estojo standard', price: '119 000 Kz', condition: 'usado', image: 'assets/produtos/airpods-3.png' },
-  { id: 10, cat: 'acessorios', name: 'Capa MagSafe — iPhone 15/16 Pro', spec: 'Transparente · Compatível com MagSafe', price: '39 000 Kz', condition: 'novo', image: 'assets/produtos/capa-magsafe.png' },
-  { id: 11, cat: 'acessorios', name: 'Carregador USB-C 20 W', spec: 'Carga rápida · 20 W', price: '25 000 Kz', condition: 'novo', image: 'assets/produtos/carregador-20w.png' },
-  { id: 12, cat: 'acessorios', name: 'Cabo USB-C para Lightning', spec: '1 m · MFi certificado', price: '15 000 Kz', condition: 'novo', image: 'assets/produtos/cabo-usb-c-lightning.png' },
-  { id: 34, cat: 'team', name: 'Camisola França — Casa', spec: 'Equipamento principal 25/26 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-franca-casa-2526.jpg', desc: 'Camisola da seleção francesa, equipamento principal 25/26. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' },
-  { id: 35, cat: 'team', name: 'Camisola Croácia — Fora', spec: 'Equipamento alternativo 25/26 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-croacia-fora-2526.jpg', desc: 'Camisola da seleção croata, equipamento alternativo 25/26. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' },
-  { id: 36, cat: 'team', name: 'Camisola Espanha — Casa', spec: 'Equipamento principal 25/26 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-espanha-casa-2526.jpg', desc: 'Camisola da seleção espanhola, equipamento principal 25/26. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' },
-  { id: 37, cat: 'team', name: 'Camisola Inglaterra — Casa', spec: 'Equipamento principal 25/26 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-inglaterra-casa-2526.jpg', desc: 'Camisola da seleção inglesa, equipamento principal 25/26. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' },
-  { id: 38, cat: 'team', name: 'Camisola México — Fora', spec: 'Equipamento alternativo 25/26 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-mexico-fora-2526.jpg', desc: 'Camisola da seleção mexicana, equipamento alternativo 25/26. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' },
-  { id: 39, cat: 'team', name: 'Camisola Argentina — Casa', spec: 'Equipamento principal 25/26 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-argentina-casa-2526.jpg', desc: 'Camisola da seleção argentina, equipamento principal 25/26. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' },
-  { id: 40, cat: 'team', name: 'Camisola Brasil — Fora', spec: 'Equipamento alternativo 25/26 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-brasil-fora-2526.jpg', desc: 'Camisola da seleção brasileira, equipamento alternativo 25/26. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' },
-  { id: 41, cat: 'team', name: 'Camisola Espanha — Fora', spec: 'Equipamento alternativo 25/26 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-espanha-fora-2526.jpg', desc: 'Camisola da seleção espanhola, equipamento alternativo 25/26. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' },
-  { id: 42, cat: 'team', name: 'Camisola Chelsea — Fora', spec: 'Equipamento alternativo 26/27 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-chelsea-fora-2627.jpg', desc: 'Camisola do Chelsea, equipamento alternativo 26/27. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' },
-  { id: 43, cat: 'team', name: 'Camisola Liverpool — Casa', spec: 'Equipamento principal 26/27 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-liverpool-casa-2627.jpg', desc: 'Camisola do Liverpool, equipamento principal 26/27. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' },
-  { id: 44, cat: 'team', name: 'Camisola Sporting CP — Casa', spec: 'Equipamento principal 26/27 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-sporting-cp-casa-2627.jpg', desc: 'Camisola do Sporting CP, equipamento principal 26/27. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' },
-  { id: 45, cat: 'team', name: 'Camisola Real Madrid — Casa', spec: 'Equipamento principal 26/27 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-real-madrid-casa-2627.jpg', desc: 'Camisola do Real Madrid, equipamento principal 26/27. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' },
-  { id: 46, cat: 'team', name: 'Camisola Barcelona — Fora', spec: 'Equipamento alternativo 26/27 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-barcelona-fora-2627.jpg', desc: 'Camisola do Barcelona, equipamento alternativo 26/27. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' },
-  { id: 47, cat: 'team', name: 'Camisola Barcelona — Casa', spec: 'Equipamento principal 26/27 · Tamanhos S–XXL', price: '12 000 Kz', condition: 'novo', image: 'assets/produtos/camisola-barcelona-casa-2627.jpg', desc: 'Camisola do Barcelona, equipamento principal 26/27. Tamanhos S, M, L, XL e XXL — confirma a disponibilidade connosco.' }
-];
+/* O catálogo vive em js/produtos.js. Aqui convertemos os campos
+   simples desse ficheiro para o formato que os cartões já usam. */
+function gcFormatKz(value) {
+  if (value === null || value === undefined || value === '') return 'Preço a confirmar';
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Kz';
+}
 
-/* Novidades em destaque — a primeira aparece na montra do catálogo. */
-var NOVELTIES = [
-  {
-    id: 'novo-1', cat: 'iphones', name: 'iPhone 17 Pro', spec: '256 GB · 6,3"',
-    desc: 'Novo, selado, com garantia Apple e fatura. Potência de topo num formato compacto, a um preço de amigo.',
-    price: '1 299 000 Kz', condition: 'novo', image: 'assets/iphone-18-pro-max-novidade.png'
-  },
-  {
-    id: 'novo-5', cat: 'iphones', name: 'iPhone 18 Pro Max', spec: '512 GB · Burgundy',
-    desc: 'O topo de gama em Burgundy, com 512 GB, selado e com garantia Apple. Uma novidade que vai desaparecer depressa.',
-    price: '1 599 000 Kz', condition: 'novo', image: 'assets/iphone-17-pro-novidade.png'
-  },
-  {
-    id: 'novo-6', cat: 'iphones', name: 'iPhone Duo', spec: '2 TB · Dobrável · Branco estelar',
-    desc: 'Dobrável, 2 TB e acabamento Branco estelar. Uma peça de coleção para quem quer marcar a diferença.',
-    price: '2 499 000 Kz', condition: 'novo', image: 'assets/iphone-duo-novidade.png'
-  },
-  {
-    id: 'novo-2', cat: 'iphones', name: 'iPhone 16 Pro Max', spec: '256 GB · Titânio deserto',
-    desc: 'Titânio deserto, 256 GB e garantia. Uma novidade que não dura muito na loja.',
-    price: '1 350 000 Kz', condition: 'novo', image: 'assets/produtos/iphone-16-pro-max.png'
-  },
-  {
-    id: 'novo-3', cat: 'macbooks', name: 'MacBook Air M3', spec: '13" · 16/256 GB · Starlight',
-    desc: 'Leve, silencioso e com chip M3. Ideal para trabalho, estudo e criação.',
-    price: '1 199 000 Kz', condition: 'novo', image: 'assets/produtos/macbook-air-m3.png'
-  },
-  {
-    id: 'novo-4', cat: 'airpods', name: 'AirPods Pro 2', spec: 'Com estojo MagSafe (USB-C)',
-    desc: 'Cancelamento ativo de ruído, áudio espacial e estojo MagSafe USB-C.',
-    price: '279 000 Kz', condition: 'novo', image: 'assets/produtos/airpods-pro-2.png'
+function gcProductSpec(item) {
+  var parts = [];
+  if (item.armazenamento) parts.push(item.armazenamento);
+  if (item.bateria) parts.push('Bateria ' + item.bateria);
+  if (item.detalhes) parts.push(item.detalhes);
+  return parts.join(' · ');
+}
+
+function gcMapProduct(item) {
+  var caps = {};
+  if (item.precosCapacidade) {
+    Object.keys(item.precosCapacidade).forEach(function (cap) {
+      var key = 'price_cap' + cap.replace(/\s*GB$/i, '').replace(/\s+/g, '').toLowerCase();
+      caps[key] = gcFormatKz(item.precosCapacidade[cap]);
+    });
   }
-];
+  return {
+    id: item.id,
+    cat: item.categoria,
+    brand: item.marca || '',
+    name: item.nome,
+    spec: gcProductSpec(item),
+    price: item.preco === null || item.preco === undefined ? 'Preço a confirmar' : gcFormatKz(item.preco),
+    priceValue: item.preco || 0,
+    condition: item.novo ? 'novo' : 'usado',
+    image: item.imagem || '',
+    desc: item.descricao || '',
+    priceCaps: caps,
+    available: item.disponivel !== false,
+    destaque: !!item.destaque
+  };
+}
 
-var CAT_LABEL = { iphones: 'iPhone', macbooks: 'MacBook', airpods: 'AirPods', acessorios: 'Acessório', team: 'Camisola' };
-var CAT_PLURAL = { iphones: 'iPhones', macbooks: 'MacBooks', airpods: 'AirPods', acessorios: 'Acessórios', team: 'Representa o Teu Team' };
+var GC_CATALOGO = Array.isArray(window.GC_PRODUTOS) ? window.GC_PRODUTOS : [];
+var PRODUCTS = GC_CATALOGO.filter(function (p) { return !p.destaque; }).map(gcMapProduct);
+var NOVELTIES = GC_CATALOGO.filter(function (p) { return p.destaque; }).map(gcMapProduct);
+
+var CAT_LABEL = { iphones: 'iPhone', macbooks: 'MacBook', airpods: 'AirPods', acessorios: 'Acessório', samsung: 'Samsung', team: 'Camisola' };
+var CAT_PLURAL = { iphones: 'iPhones', macbooks: 'MacBooks', airpods: 'AirPods', acessorios: 'Acessórios', samsung: 'Samsung', team: 'Representa o Teu Team' };
 
 /* Sequência para IDs únicos das ilustrações SVG e paletas das camisolas.
    Ficam aqui (antes da grelha) porque o primeiro render acontece cedo. */
@@ -261,10 +223,15 @@ var GC_CONTACTS = {
 if (window.GCStore) {
   GCStore.initDefaults(PRODUCTS, NOVELTIES);
 
-  var gcStoredProducts = GCStore.loadProducts();
-  var gcStoredNovelties = GCStore.loadNovelties();
-  if (gcStoredProducts !== null) PRODUCTS = gcStoredProducts;
-  if (gcStoredNovelties !== null) NOVELTIES = gcStoredNovelties;
+  /* O localStorage só serve de recurso quando js/produtos.js não
+     estiver carregado; caso contrário, dados antigos do browser
+     sobrepunham-se ao catálogo atual. */
+  if (!window.GC_PRODUTOS) {
+    var gcStoredProducts = GCStore.loadProducts();
+    var gcStoredNovelties = GCStore.loadNovelties();
+    if (gcStoredProducts !== null) PRODUCTS = gcStoredProducts;
+    if (gcStoredNovelties !== null) NOVELTIES = gcStoredNovelties;
+  }
 
   GC_CONTACTS = GCStore.getContacts();
   WHATSAPP_NUMBER = GCStore.waNumber(GC_CONTACTS.whatsapp) || WHATSAPP_NUMBER;
@@ -324,7 +291,7 @@ if (grid) {
 
   var params = new URLSearchParams(window.location.search);
   var state = { q: '', cat: params.get('cat') || 'all' };
-  if (['all', 'iphones', 'macbooks', 'airpods', 'acessorios', 'team'].indexOf(state.cat) === -1) state.cat = 'all';
+  if (['all', 'iphones', 'macbooks', 'airpods', 'acessorios', 'samsung', 'team'].indexOf(state.cat) === -1) state.cat = 'all';
 
   function normalize(str) {
     return (str || '')
@@ -356,7 +323,7 @@ if (grid) {
       if (!matchCat) return false;
       if (!q) return true;
       var haystack = normalize(
-        p.name + ' ' + p.spec + ' ' + CAT_LABEL[p.cat] + ' ' + CAT_PLURAL[p.cat] + ' ' +
+        p.name + ' ' + p.spec + ' ' + (CAT_LABEL[p.cat] || p.cat) + ' ' + (CAT_PLURAL[p.cat] || '') + ' ' + (p.brand || '') + ' ' +
         (p.condition === 'novo' ? 'novo' : 'usado') + ' ' + p.price
       );
       return haystack.indexOf(q) !== -1;
@@ -388,17 +355,22 @@ if (grid) {
     if (teamIg) teamIg.hidden = state.cat !== 'team';
 
     grid.innerHTML = items.map(function (p) {
-      var badge = p.condition === 'novo'
-        ? '<span class="badge badge-novo">Novo</span>'
-        : '<span class="badge badge-usado">Usado</span>';
+      var soldOut = p.available === false;
+      var badge = soldOut
+        ? '<span class="badge badge-esgotado">Esgotado</span>'
+        : (p.condition === 'novo'
+          ? '<span class="badge badge-novo">Novo</span>'
+          : '<span class="badge badge-usado">Usado</span>');
       // Formatar preços por capacidade (apenas iPhone com priceCaps)
       var priceCapsHtml = '';
       if (p.priceCaps && Object.keys(p.priceCaps).length > 0) {
         var caps = [];
-        if (p.priceCaps.price_cap256) caps.push('256 GB — ' + p.priceCaps.price_cap256 + ' Kz');
-        if (p.priceCaps.price_cap512) caps.push('512 GB — ' + p.priceCaps.price_cap512 + ' Kz');
-        if (p.priceCaps.price_cap1tb) caps.push('1 TB — ' + p.priceCaps.price_cap1tb + ' Kz');
-        if (p.priceCaps.price_cap2tb) caps.push('2 TB — ' + p.priceCaps.price_cap2tb + ' Kz');
+        if (p.priceCaps.price_cap64) caps.push('64 GB — ' + p.priceCaps.price_cap64);
+        if (p.priceCaps.price_cap128) caps.push('128 GB — ' + p.priceCaps.price_cap128);
+        if (p.priceCaps.price_cap256) caps.push('256 GB — ' + p.priceCaps.price_cap256);
+        if (p.priceCaps.price_cap512) caps.push('512 GB — ' + p.priceCaps.price_cap512);
+        if (p.priceCaps.price_cap1tb) caps.push('1 TB — ' + p.priceCaps.price_cap1tb);
+        if (p.priceCaps.price_cap2tb) caps.push('2 TB — ' + p.priceCaps.price_cap2tb);
         priceCapsHtml = '<div class="product-caps">' + caps.join(' · ') + '</div>' +
        '<div class="price-cap-selector-mobile" style="margin-top: .4rem; font-size: .8rem;">' +
          '<span class="price-cap-label">Cap:</span> ' +
@@ -406,16 +378,16 @@ if (grid) {
        '</div>';
       }
       return (
-        '<article class="product-card" data-id="' + p.id + '" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ver detalhes de ' + p.name + '">' +
-          '<div class="product-visual">' + badge + ((p.image || p.art) ? deviceArt(p.cat, p.image, p.art) : (ICONS[p.cat] || '')) + '</div>' +
+        '<article class="product-card' + (soldOut ? ' is-soldout' : '') + '" data-id="' + p.id + '" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ver detalhes de ' + p.name + (soldOut ? ' (esgotado)' : '') + '">' +
+          '<div class="product-visual">' + badge + ((p.image || p.art || p.cat === 'samsung') ? deviceArt(p.cat, p.image, p.art) : (ICONS[p.cat] || '')) + '</div>' +
           '<div class="product-body">' +
-            '<span class="product-cat">' + CAT_LABEL[p.cat] + '</span>' +
+            '<span class="product-cat">' + (CAT_LABEL[p.cat] || p.cat) + '</span>' +
             '<h3 class="product-name">' + p.name + '</h3>' +
             '<span class="product-spec">' + p.spec + '</span>' +
             priceCapsHtml +
             '<div class="product-foot">' +
               '<span class="product-price">' + p.price + '</span>' +
-              '<span class="product-details">Ver detalhes <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>' +
+              '<span class="product-details">' + (soldOut ? 'Esgotado' : 'Ver detalhes') + ' <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>' +
             '</div>' +
           '</div>' +
         '</article>'
@@ -559,6 +531,21 @@ function deviceArt(cat, image, variant) {
   if (cat === 'iphones') {
     return '<img class="device-img" src="assets/iphone-17-pro-max-blue.png" alt="" width="180" height="511" loading="lazy" />';
   }
+  if (cat === 'samsung') {
+    /* Placeholder provisório até haver fotos reais dos Galaxy. */
+    return '<svg viewBox="0 0 120 120" role="img" aria-label="Samsung Galaxy">'
+      + '<defs>'
+        + '<linearGradient id="' + id + 's" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f969d"/><stop offset=".5" stop-color="#f4f5f7"/><stop offset="1" stop-color="#8f969d"/></linearGradient>'
+        + '<linearGradient id="' + id + 't" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20252a"/><stop offset="1" stop-color="#0c0f12"/></linearGradient>'
+        + '<radialGradient id="' + id + 'u" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".2"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>'
+      + '</defs>'
+      + '<rect x="36" y="8" width="48" height="104" rx="10" fill="url(#' + id + 's)"/>'
+      + '<rect x="40" y="13" width="40" height="92" rx="7" fill="url(#' + id + 't)"/>'
+      + '<rect x="40" y="13" width="40" height="92" rx="7" fill="url(#' + id + 'u)"/>'
+      + '<circle cx="60" cy="18.5" r="1.6" fill="#3a3f44"/>'
+      + '<rect x="52" y="106" width="16" height="2.4" rx="1.2" fill="#8b9198"/>'
+      + '</svg>';
+  }
   if (cat === 'macbooks') {
     return '<svg viewBox="0 0 120 120" role="img" aria-label="MacBook">'
       + '<defs><linearGradient id="' + id + 'a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa1a8"/><stop offset=".5" stop-color="#f4f5f7"/><stop offset="1" stop-color="#9aa1a8"/></linearGradient>'
@@ -651,11 +638,12 @@ function openProductModal(p) {
 
   pdCurrent = p;
   pdInterestLogged = false;
-  pdCat.textContent = CAT_LABEL[p.cat] + ' · Grupo CC';
+  var soldOut = p.available === false;
+  pdCat.textContent = (CAT_LABEL[p.cat] || p.cat) + ' · Grupo CC';
   pdTitle.textContent = p.name;
-  pdCondition.textContent = p.condition === 'novo' ? 'Novo' : 'Usado';
-  pdBadge.textContent = p.condition === 'novo' ? 'Novo' : 'Usado';
-  pdBadge.className = 'badge ' + (p.condition === 'novo' ? 'badge-novo' : 'badge-usado');
+  pdCondition.textContent = soldOut ? 'Esgotado' : (p.condition === 'novo' ? 'Novo' : 'Usado');
+  pdBadge.textContent = soldOut ? 'Esgotado' : (p.condition === 'novo' ? 'Novo' : 'Usado');
+  pdBadge.className = 'badge ' + (soldOut ? 'badge-esgotado' : (p.condition === 'novo' ? 'badge-novo' : 'badge-usado'));
 
   // Lógica de preço por capacidade - extrai do spec se não tiver priceCaps definidos
   var priceCaps = p.priceCaps || extractPriceCapsFromSpec(p.spec);
@@ -666,6 +654,8 @@ function openProductModal(p) {
     priceCapsHtml += '<span class="price-cap-label">Capacidade:</span>';
     priceCapsHtml += '<div class="price-cap-options">';
     var caps = [];
+    if (priceCaps.price_cap64) caps.push({value: '64 GB', price: priceCaps.price_cap64});
+    if (priceCaps.price_cap128) caps.push({value: '128 GB', price: priceCaps.price_cap128});
     if (priceCaps.price_cap256) caps.push({value: '256 GB', price: priceCaps.price_cap256});
     if (priceCaps.price_cap512) caps.push({value: '512 GB', price: priceCaps.price_cap512});
     if (priceCaps.price_cap1tb) caps.push({value: '1 TB', price: priceCaps.price_cap1tb});
@@ -683,7 +673,7 @@ function openProductModal(p) {
     }
     caps.forEach(function (cap) {
       var priceDisplay = cap.price === 'Preço a confirmar' ? 'Preço consultar' : cap.price;
-      priceCapsHtml += '<button class="price-cap-btn ' + (cap.value === '256 GB' ? 'selected' : '') + '" data-cap="' + cap.value + '">' + cap.value + ' — ' + priceDisplay + '</button>';
+      priceCapsHtml += '<button class="price-cap-btn ' + (cap.value === caps[0].value ? 'selected' : '') + '" data-cap="' + cap.value + '" aria-pressed="' + (cap.value === caps[0].value ? 'true' : 'false') + '">' + cap.value + ' — ' + priceDisplay + '</button>';
     });
     priceCapsHtml += '</div></div>';
   }
@@ -693,9 +683,15 @@ function openProductModal(p) {
   pdFeatures.innerHTML = productFeatures(p).map(function (feature) {
     return '<li><span class="pd-check">' + pdCheckSvg + '</span><span>' + feature + '</span></li>';
   }).join('');
-  pdDesc.textContent = productDescription(p);
+  pdDesc.textContent = soldOut
+    ? (p.desc && !/esgotad/i.test(p.desc)
+      ? p.desc + ' Este artigo está esgotado. Fala connosco para saberes quando volta a estar disponível.'
+      : (p.desc || 'Este artigo está esgotado. Fala connosco para saberes quando volta a estar disponível.'))
+    : productDescription(p);
   pdWhatsapp.href = whatsappLink(p, 'buy');
+  pdWhatsapp.hidden = soldOut;
   pdAsk.href = whatsappLink(p, 'ask');
+  pdAsk.hidden = false;
   if (pdInstagram) {
     pdInstagram.href = TEAM_INSTAGRAM_URL;
     pdInstagram.hidden = p.cat !== 'team';
@@ -756,28 +752,13 @@ function setupPriceCapButtons() {
       // Remover seleção anterior de todos os botões
       priceCapBtns.forEach(function (b) { b.classList.remove('selected'); });
       
-      // Selecionar o botão clicado
+      // Selecionar o botão clicado. O próprio botão mostra o preço da
+      // capacidade; mantemos o seletor visível para permitir trocar várias vezes.
       btn.classList.add('selected');
-      
-      var selectedCap = btn.dataset.cap;
-      var selectedPriceObj = null;
-
-      // Usar priceCaps da variável local aberta no escopo de openProductModal
-      // priceCaps já foi definido no início da função: var priceCaps = p.priceCaps || extractPriceCapsFromSpec(p.spec);
-      if (typeof priceCaps !== 'undefined' && priceCaps) {
-        if (selectedCap === '256 GB') selectedPriceObj = priceCaps.price_cap256;
-        if (selectedCap === '512 GB') selectedPriceObj = priceCaps.price_cap512;
-        if (selectedCap === '1 TB') selectedPriceObj = priceCaps.price_cap1tb;
-        if (selectedCap === '2 TB') selectedPriceObj = priceCaps.price_cap2tb;
-      }
-
-      // Atualizar o preço exibido (sem tags strong para visual mais limpo)
-      if (selectedPriceObj) {
-        pdPrice.innerHTML = selectedPriceObj;
-      } else {
-        // Fallback para o preço original
-        pdPrice.innerHTML = p.price;
-      }
+      btn.setAttribute('aria-pressed', 'true');
+      priceCapBtns.forEach(function (b) {
+        if (b !== btn) b.setAttribute('aria-pressed', 'false');
+      });
     });
   });
 }
@@ -881,13 +862,42 @@ if (pdOverlay && pdPanel && pdClose) {
    (ref. Rise — cartão central em gradiente, laterais
    a espreitar, pill de paginação)
    ══════════════════════════════════════════════════════ */
-var CATEGORY_META = [
-  { key: 'iphones', label: 'iPhones', blurb: 'Do XR ao 18 Pro Max' },
-  { key: 'macbooks', label: 'MacBooks', blurb: 'Air e Pro com chips M' },
-  { key: 'airpods', label: 'AirPods', blurb: 'Som e liberdade sem fios' },
-  { key: 'acessorios', label: 'Acessórios', blurb: 'Completa o ecossistema' },
-  { key: 'team', label: 'Representa o Teu Team', blurb: 'Camisolas, personalizações e kits' }
-];
+var CATEGORY_INFO = {
+  iphones: { label: 'iPhones', blurb: 'Do XR ao 18 Pro Max' },
+  macbooks: { label: 'MacBooks', blurb: 'Air e Pro com chips M' },
+  airpods: { label: 'AirPods', blurb: 'Som e liberdade sem fios' },
+  acessorios: { label: 'Acessórios', blurb: 'Completa o ecossistema' },
+  samsung: { label: 'Samsung', blurb: 'Galaxy S, A e Z Flip' },
+  team: { label: 'Representa o Teu Team', blurb: 'Camisolas, personalizações e kits' }
+};
+var CATEGORY_ORDER = ['iphones', 'macbooks', 'airpods', 'acessorios', 'samsung', 'team'];
+
+/* As secções nascem das categorias que existem nos produtos. Assim,
+   um produto novo num ficheiro com uma categoria nova também ganha
+   a sua vitrina, sem ser preciso editar o HTML. */
+function buildCategoryMeta() {
+  var keys = [];
+  PRODUCTS.forEach(function (p) {
+    if (p.cat && keys.indexOf(p.cat) === -1) keys.push(p.cat);
+  });
+  keys.sort(function (a, b) {
+    var ia = CATEGORY_ORDER.indexOf(a);
+    var ib = CATEGORY_ORDER.indexOf(b);
+    if (ia === -1) ia = CATEGORY_ORDER.length;
+    if (ib === -1) ib = CATEGORY_ORDER.length;
+    return ia - ib;
+  });
+  return keys.map(function (key) {
+    var info = CATEGORY_INFO[key] || {};
+    return {
+      key: key,
+      label: info.label || CAT_LABEL[key] || key,
+      blurb: info.blurb || ''
+    };
+  });
+}
+
+var CATEGORY_META = buildCategoryMeta();
 
 var cfBlocks = [];
 
@@ -915,24 +925,27 @@ function initExploreCarousels() {
     block.setAttribute('aria-label', 'Vitrina de ' + meta.label);
 
     var cardsHtml = items.map(function (p, i) {
-      var badge = p.condition === 'novo'
-        ? '<span class="badge badge-novo">Novo</span>'
-        : '<span class="badge badge-usado">Usado</span>';
+      var soldOut = p.available === false;
+      var badge = soldOut
+        ? '<span class="badge badge-esgotado">Esgotado</span>'
+        : (p.condition === 'novo'
+          ? '<span class="badge badge-novo">Novo</span>'
+          : '<span class="badge badge-usado">Usado</span>');
       return (
-        '<article class="cf-card" data-index="' + i + '" aria-label="' + p.name + ' — ' + p.price + '">'
+        '<article class="cf-card' + (soldOut ? ' is-soldout' : '') + '" data-index="' + i + '" data-soldout="' + (soldOut ? 'true' : 'false') + '" aria-label="' + p.name + ' — ' + (soldOut ? 'Esgotado' : p.price) + '">'
           + '<span class="cf-visual">' + badge + deviceArt(meta.key, p.image, p.art)
             + '<span class="cf-visual-name">' + p.name + '</span>'
           + '</span>'
           + '<span class="cf-info">'
             + '<span class="cf-info-top">' + spark + ' Grupo CC · ' + meta.label + '</span>'
             + '<span class="cf-info-main">'
-              + '<span class="cf-cat">' + CAT_LABEL[meta.key] + '</span>'
+              + '<span class="cf-cat">' + (CAT_LABEL[meta.key] || meta.label) + '</span>'
               + '<span class="cf-name">' + p.name + '</span>'
               + '<span class="cf-spec">' + p.spec + '</span>'
             + '</span>'
             + '<span class="cf-info-foot">'
               + '<span class="cf-price">' + p.price + '</span>'
-              + '<span class="cf-hint">Ver detalhes <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'
+              + '<span class="cf-hint">' + (soldOut ? 'Esgotado' : 'Ver detalhes') + ' <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'
             + '</span>'
           + '</span>'
         + '</article>'
@@ -946,7 +959,7 @@ function initExploreCarousels() {
     block.innerHTML =
       '<div class="cf-cat-head">' + meta.label + ' <span>· ' + meta.blurb + '</span></div>'
       + '<div class="cf-stage" tabindex="0" aria-label="Carrossel de ' + meta.label + '. Use as setas do teclado e Enter para ver detalhes.">' + cardsHtml + '</div>'
-      + '<div class="cf-pagination"><div class="cf-pill">' + dotsHtml + '</div></div>';
+      + '<div class="cf-pagination"><div class="cf-pill"><div class="cf-pill-track">' + dotsHtml + '</div></div></div>';
 
     mount.appendChild(block);
 
@@ -954,6 +967,61 @@ function initExploreCarousels() {
     var cards = Array.prototype.slice.call(block.querySelectorAll('.cf-card'));
     var dots = Array.prototype.slice.call(block.querySelectorAll('.cf-dot'));
     var stage = block.querySelector('.cf-stage');
+    var pillTrack = block.querySelector('.cf-pill-track');
+
+    /* A pílula adapta-se ao número de pontos: até 25 ficam todos
+       visíveis. Acima de 25, mostra uma janela de 25 com o ponto ativo
+       centrado e oculta os restantes. */
+    var MAX_DOTS = 25;
+
+    function updatePagination() {
+      if (!pillTrack || !dots.length) return;
+
+      var pill = pillTrack.parentElement;
+      var pillStyles = window.getComputedStyle(pill);
+      var padLeft = parseFloat(pillStyles.paddingLeft) || 0;
+      var padRight = parseFloat(pillStyles.paddingRight) || 0;
+      var parent = pill.parentElement;
+      var available = parent && parent.clientWidth ? Math.min(420, parent.clientWidth) : 420;
+
+      var dotWidth = dots[0].getBoundingClientRect().width || 5;
+      var total = dots.length;
+      var visible = Math.min(total, MAX_DOTS);
+      var maxInner = Math.max(0, available - padLeft - padRight);
+      var innerWidth;
+      var gap;
+
+      if (total <= MAX_DOTS) {
+        /* Todos cabem: a pílula adapta-se ao conteúdo, com o espaçamento
+           a encolher apenas o necessário em ecrãs estreitos. */
+        gap = visible > 1 ? (maxInner - dotWidth * visible) / (visible - 1) : 0;
+        gap = Math.max(0, Math.min(10, gap));
+
+        var step = dotWidth + gap;
+        var contentWidth = dotWidth * visible + gap * (visible - 1);
+        /* Largura suficiente para o ativo ficar ao centro e, a meio da
+           lista, os pontos das duas pontas continuarem visíveis. */
+        var centeredWidth = 2 * (Math.ceil((visible - 1) / 2) * step + dotWidth / 2);
+        var pillWidth = Math.min(available, Math.max(contentWidth, centeredWidth) + padLeft + padRight);
+        pill.style.width = pillWidth + 'px';
+        innerWidth = Math.max(0, pillWidth - padLeft - padRight);
+      } else {
+        /* Acima do limite: janela fixa de 25 pontos. O espaçamento é
+           calculado para os 25 ocuparem exatamente a pílula. */
+        pill.style.width = available + 'px';
+        innerWidth = maxInner;
+        gap = (innerWidth - dotWidth * MAX_DOTS) / (MAX_DOTS - 1);
+        gap = Math.max(0, gap);
+      }
+
+      pillTrack.style.gap = gap + 'px';
+
+      /* O ponto ativo fica sempre no centro da pílula; a faixa desliza
+         por baixo e os pontos que ficam de fora são ocultados. */
+      var pad = Math.max(0, (innerWidth - dotWidth) / 2);
+      pillTrack.style.paddingInline = pad + 'px';
+      pillTrack.style.transform = 'translate3d(' + (-state.active * (dotWidth + gap)) + 'px, 0, 0)';
+    }
 
     function layout() {
       var stageW = stage.clientWidth || 760;
@@ -973,23 +1041,24 @@ function initExploreCarousels() {
           card.style.opacity = '0';
           card.style.visibility = 'hidden';
           card.style.pointerEvents = 'none';
-          card.style.transform = 'translateX(' + (off > 0 ? 1 : -1) * gap * 1.5 + 'px) scale(.86)';
+          card.style.transform = 'translateX(' + (off > 0 ? 1 : -1) * gap * 1.5 + 'px)';
           card.style.zIndex = '0';
           return;
         }
         card.style.visibility = 'visible';
         card.style.pointerEvents = 'auto';
-        card.style.opacity = '1';
+        card.style.opacity = abs === 0 ? '1' : '.6';
         if (abs === 0) {
-          card.style.transform = 'translateX(0) scale(1)';
+          card.style.transform = 'translateX(0)';
           card.style.zIndex = '20';
         } else {
-          card.style.transform = 'translateX(' + (off > 0 ? 1 : -1) * gap + 'px) scale(.92)';
+          card.style.transform = 'translateX(' + (off > 0 ? 1 : -1) * gap + 'px)';
           card.style.zIndex = '10';
         }
       });
 
       dots.forEach(function (d, i) { d.classList.toggle('active', i === state.active); });
+      updatePagination();
     }
 
     function go(dir) {
@@ -1074,16 +1143,23 @@ function initNoveltiesCarousel() {
   function buildSlides() {
     total = NOVELTIES.length;
     track.innerHTML = NOVELTIES.map(function (item, i) {
-      var isNew = item.condition === 'novo';
-      return '<article class="fc-slide" data-index="' + i + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' de ' + total + '" aria-hidden="' + (i === 0 ? 'false' : 'true') + '">'
+      var soldOut = item.available === false;
+      var isNew = item.condition === 'novo' && !soldOut;
+      var badge = soldOut
+        ? '<span class="badge badge-esgotado">Esgotado</span>'
+        : '<span class="badge ' + (isNew ? 'badge-novo' : 'badge-usado') + '">' + (isNew ? 'Novo' : 'Usado') + '</span>';
+      var cta = soldOut
+        ? '<span class="fc-soldout">Esgotado</span>'
+        : '<a class="btn btn-solid fc-cta" href="index.html#contactos"' + (i === 0 ? '' : ' tabindex="-1"') + '>Quero este</a>';
+      return '<article class="fc-slide' + (soldOut ? ' is-soldout' : '') + '" data-index="' + i + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' de ' + total + (soldOut ? ' — esgotado' : '') + '" aria-hidden="' + (i === 0 ? 'false' : 'true') + '">'
         + '<div class="fc-copy">'
-          + '<span class="badge ' + (isNew ? 'badge-novo' : 'badge-usado') + '">' + (isNew ? 'Novo' : 'Usado') + '</span>'
+          + badge
           + '<h3 class="fc-title">' + item.name + '</h3>'
           + '<span class="fc-spec">' + item.spec + '</span>'
           + '<p>' + item.desc + '</p>'
           + '<div class="fc-foot">'
             + '<span class="device-price big">' + item.price + '</span>'
-            + '<a class="btn btn-solid fc-cta" href="index.html#contactos"' + (i === 0 ? '' : ' tabindex="-1"') + '>Quero este</a>'
+            + cta
           + '</div>'
         + '</div>'
         + '<div class="fc-visual" aria-hidden="true"><span class="fc-art">' + noveltyArt(item) + '</span></div>'
@@ -1188,26 +1264,34 @@ function initNoveltiesCarousel() {
 initNoveltiesCarousel();
 initExploreCarousels();
 
-/* ─── DADOS REMOTOS (Supabase), com fallback para os arrays locais ───
-   O site renderiza primeiro com os arrays de js/main.js. Quando a
-   base responde, substitui em memória e volta a desenhar. Se o
-   config.js estiver com placeholders ou a rede falhar, mantém-se
-   exatamente o comportamento anterior. */
+/* ─── DADOS REMOTOS (Supabase), com fallback para js/produtos.js ───
+   O site renderiza primeiro com o catálogo local. Quando a base
+   responde, substitui em memória e volta a desenhar. Se o config.js
+   estiver com placeholders ou a rede falhar, mantém-se o catálogo
+   local exatamente como está. */
 if (window.GCDB) {
   GCDB.getCategories().then(function (list) {
     (list || []).forEach(function (cat) {
       if (cat.etiqueta) CAT_LABEL[cat.key] = cat.etiqueta;
       if (cat.plural) CAT_PLURAL[cat.key] = cat.plural;
+      if (CATEGORY_INFO[cat.key]) {
+        CATEGORY_INFO[cat.key].label = cat.plural || cat.etiqueta || CATEGORY_INFO[cat.key].label;
+      }
     });
+    CATEGORY_META = buildCategoryMeta();
     if (list && list.length && gcRenderGrid) gcRenderGrid();
+    initExploreCarousels();
+    applyCatalogView();
   }).catch(function () {});
 
   GCDB.getProducts().then(function (list) {
     if (!list || !list.length) return;
     PRODUCTS = list;
+    CATEGORY_META = buildCategoryMeta();
     if (gcRenderGrid) gcRenderGrid();
     initExploreCarousels();
     applyCatalogView();
+    try { window.dispatchEvent(new CustomEvent('gc:products-updated')); } catch (e) { /* ignorar */ }
   }).catch(function () {});
 
   GCDB.getNovelties().then(function (list) {

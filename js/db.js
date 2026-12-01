@@ -8,7 +8,7 @@
 
    Se a configuração estiver com placeholders ou o CDN falhar,
    todas as funções devolvem valores vazios/null e o site
-   continua a usar os arrays locais de js/main.js (fallback).
+   continua a usar o catálogo local de js/produtos.js (fallback).
 
    Nunca usar service_role aqui: toda a segurança vem de RLS.
    ══════════════════════════════════════════════════════════ */
@@ -59,8 +59,12 @@
     var specs = row.especificacoes || {};
     var caps = specs.precos_capacidade || {};
     var cat = cats[row.category_id] || {};
+    var catSlug = cat.slug || 'acessorios';
+    var brand = specs.marca || (catSlug === 'samsung' ? 'Samsung' : (catSlug === 'team' ? 'Representa o Teu Team' : 'Apple'));
     var priceCaps = {};
 
+    if (caps['64 GB']) priceCaps.price_cap64 = formatKz(caps['64 GB']);
+    if (caps['128 GB']) priceCaps.price_cap128 = formatKz(caps['128 GB']);
     if (caps['256 GB']) priceCaps.price_cap256 = formatKz(caps['256 GB']);
     if (caps['512 GB']) priceCaps.price_cap512 = formatKz(caps['512 GB']);
     if (caps['1 TB']) priceCaps.price_cap1tb = formatKz(caps['1 TB']);
@@ -69,7 +73,8 @@
     return {
       id: row.id,
       slug: row.slug,
-      cat: cat.slug || 'acessorios',
+      cat: catSlug,
+      brand: brand,
       name: row.nome,
       spec: specs.spec || '',
       price: row.preco_a_confirmar ? 'Preço a confirmar' : formatKz(row.preco_kz),
@@ -80,6 +85,7 @@
       art: specs.art || undefined,
       priceCaps: priceCaps,
       specs: specs,
+      available: Number(row.stock) > 0,
       novidade: !!row.novidade,
       ordemNovidade: row.ordem_novidade || 0,
       destaque: !!row.destaque
@@ -128,7 +134,7 @@
 
     var query = client
       .from('products')
-      .select('id,nome,slug,category_id,estado,preco_kz,preco_a_confirmar,descricao,especificacoes,imagem_principal,destaque,novidade,ordem_novidade')
+      .select('id,nome,slug,category_id,estado,preco_kz,preco_a_confirmar,descricao,especificacoes,imagem_principal,stock,destaque,novidade,ordem_novidade')
       .eq('ativo', true);
 
     if (filtros.novidade) query = query.eq('novidade', true);

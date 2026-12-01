@@ -63,6 +63,7 @@
     macbooks: 'MacBook',
     airpods: 'AirPods',
     acessorios: 'Acessório',
+    samsung: 'Samsung',
     team: 'Camisola'
   };
 
@@ -307,7 +308,9 @@
         '</div></td>' +
         '<td>' + esc(CAT_LABELS[product.cat] || product.cat) + '</td>' +
         '<td>' + esc(product.price || '—') + '</td>' +
-        '<td>' + (product.condition === 'novo' ? 'Novo' : 'Usado') + '</td>' +
+        '<td>' + (product.available === false
+          ? '<span class="badge badge-esgotado">Esgotado</span>'
+          : (product.condition === 'novo' ? 'Novo' : 'Usado')) + '</td>' +
         '<td><div class="admin-row-actions">' +
           '<button class="admin-icon-btn" type="button" data-edit-item="product" data-id="' + esc(product.id) + '">Editar</button>' +
           '<button class="admin-icon-btn danger" type="button" data-delete-item="product" data-id="' + esc(product.id) + '">Apagar</button>' +
@@ -744,21 +747,22 @@
     itemForm.elements.name.value = item ? item.name || '' : '';
     itemForm.elements.cat.value = item && item.cat ? item.cat : 'iphones';
     itemForm.elements.condition.value = item && item.condition ? item.condition : 'novo';
+    itemForm.elements.available.value = item && item.available === false ? 'false' : 'true';
     itemForm.elements.spec.value = item ? item.spec || '' : '';
     itemForm.elements.price.value = item ? item.price || '' : '';
     itemForm.elements.image.value = item ? item.image || '' : '';
     itemForm.elements.desc.value = item ? item.desc || '' : '';
 
     // Campos de preço por capacidade (apenas para iPhones)
-    var capFields = ['cap256', 'cap512', 'cap1tb', 'cap2tb'];
+    var capFields = ['cap64', 'cap128', 'cap256', 'cap512', 'cap1tb', 'cap2tb'];
     var priceCapsDiv = $('#price-caps');
     capFields.forEach(function (f) {
       var attr = 'price_' + f;
-      var val = item && item[attr] ? item[attr] : '';
-      itemForm.elements[attr].value = val;
+      var val = item && item.priceCaps ? item.priceCaps[attr] : '';
+      itemForm.elements[attr].value = val || '';
     });
-    // Mostrar/esconder campos se for iPhone
-    var isIphone = kind === 'product' && item && item.cat === 'iphones';
+    // Mostrar/esconder campos para modelos com capacidades
+    var isIphone = kind === 'product' && item && (item.cat === 'iphones' || item.cat === 'samsung');
     if (priceCapsDiv.length) {
       if (isIphone) priceCapsDiv.show();
       else priceCapsDiv.hide();
@@ -902,6 +906,7 @@
       price: price,
       priceCaps: Object.keys(priceCaps).length > 0 ? priceCaps : null,
       condition: String(data.get('condition') || 'novo'),
+      available: String(data.get('available') || 'true') !== 'false',
       image: image,
       desc: String(data.get('desc') || '').trim()
     };
@@ -960,6 +965,258 @@
     renderOverview();
     closeItemModal();
     toast(kind === 'product' ? 'Produto guardado.' : 'Novidade guardada.');
+  });
+
+  /* ─── SINCRONIZAÇÃO COM js/produtos.js ─────────────────── */
+  var syncModal = $('#catalogSyncModal');
+  var syncRemove = $('#catalogSyncRemove');
+  var syncRemoveHint = $('#catalogSyncRemoveHint');
+  var syncSource = $('#catalogSyncSource');
+  var syncSummary = $('#catalogSyncSummary');
+  var syncLists = $('#catalogSyncLists');
+  var syncError = $('#catalogSyncError');
+  var syncRun = $('#catalogSyncRun');
+  var syncBusy = false;
+  var syncPreview = null;
+
+  function syncErrorMessage(error) {
+    return (error && (error.message || error.error_description || error.details || error.hint)) || 'Erro desconhecido.';
+  }
+
+  function syncActionLabel(action) {
+    if (action === 'create') return 'A criar';
+    if (action === 'update') return 'A atualizar';
+    if (action === 'remove') return 'A remover';
+    return 'Inválido';
+  }
+
+  function syncNames(items, limit) {
+    var shown = items.slice(0, limit || 10);
+    var html = shown.map(function (item) {
+      var name = esc(item.nome || '—');
+      if (item.error) name += ' <small>' + esc(item.error) + '</small>';
+      return '<li>' + name + '</li>';
+    }).join('');
+    if (items.length > shown.length) {
+      html += '<li class="admin-sync-more">e mais ' + (items.length - shown.length) + '</li>';
+    }
+    return html;
+  }
+
+  function syncDetails(title, items, open) {
+    if (!items.length) return '';
+    return '<details class="admin-sync-details"' + (open ? ' open' : '') + '>' +
+      '<summary>' + esc(title) + ' <span>' + items.length + '</span></summary>' +
+      '<ul class="admin-sync-list">' + syncNames(items) + '</ul>' +
+    '</details>';
+  }
+
+  function renderCatalogSyncPreview(preview) {
+    syncPreview = preview;
+    var counts = preview.counts || { create: 0, update: 0, remove: 0, invalid: 0 };
+
+    syncSource.textContent = preview.source + ' produto(s) no ficheiro · ' +
+      Math.max(0, preview.source - counts.invalid) + ' válido(s) para sincronizar';
+
+    syncSummary.innerHTML =
+      '<div class="admin-sync-counts">' +
+        '<span class="admin-sync-count is-create"><strong>' + counts.create + '</strong><span>a criar</span></span>' +
+        '<span class="admin-sync-count is-update"><strong>' + counts.update + '</strong><span>a atualizar</span></span>' +
+        '<span class="admin-sync-count is-remove"><strong>' + counts.remove + '</strong><span>a remover</span></span>' +
+      '</div>' +
+      '<p class="admin-sync-note">' + (syncRemove.checked
+        ? 'Os ' + counts.remove + ' produto(s) fora do ficheiro serão apagados do Supabase.'
+        : 'Os ' + counts.remove + ' produto(s) fora do ficheiro serão mantidos. Ativa a opção acima para os remover.') + '</p>' +
+      (counts.invalid
+        ? '<p class="admin-sync-note is-warning">' + counts.invalid + ' produto(s) do ficheiro têm erros e não serão gravados.</p>'
+        : '');
+
+    syncRemoveHint.textContent = counts.remove
+      ? (syncRemove.checked
+          ? counts.remove + ' produto(s) serão removidos do Supabase.'
+          : counts.remove + ' produto(s) fora do ficheiro serão mantidos.')
+      : 'Todos os produtos do Supabase estão no ficheiro.';
+
+    syncLists.innerHTML =
+      syncDetails('Produtos a criar', preview.create, true) +
+      syncDetails('Produtos a atualizar', preview.update, false) +
+      syncDetails('Produtos fora do ficheiro', preview.remove, !!counts.remove) +
+      syncDetails('Produtos com erro no ficheiro', preview.invalid, true);
+
+    syncRun.disabled = false;
+    syncRun.textContent = 'Sincronizar agora';
+  }
+
+  function renderCatalogSyncResult(result) {
+    syncPreview = null;
+    var done = { create: 0, update: 0, remove: 0 };
+    var errors = [];
+    var successes = [];
+
+    (result.results || []).forEach(function (entry) {
+      if (entry.ok) {
+        if (done[entry.action] !== undefined) done[entry.action] += 1;
+        successes.push(entry);
+      } else {
+        errors.push(entry);
+      }
+    });
+
+    syncSource.textContent = 'Resultado da sincronização';
+    syncSummary.innerHTML =
+      '<div class="admin-sync-counts">' +
+        '<span class="admin-sync-count is-create"><strong>' + done.create + '</strong><span>criados</span></span>' +
+        '<span class="admin-sync-count is-update"><strong>' + done.update + '</strong><span>atualizados</span></span>' +
+        '<span class="admin-sync-count is-remove"><strong>' + done.remove + '</strong><span>removidos</span></span>' +
+      '</div>' +
+      '<p class="admin-sync-note' + (result.errorCount ? ' is-warning' : '') + '">' +
+        (result.errorCount
+          ? result.okCount + ' operação(ões) concluída(s) e ' + result.errorCount + ' erro(s).'
+          : 'Sincronização concluída sem erros.') +
+      '</p>' +
+      (result.reloadError
+        ? '<p class="admin-sync-note is-warning">Os dados foram gravados, mas não foi possível recarregar o painel: ' + esc(result.reloadError) + '</p>'
+        : '');
+
+    syncRemoveHint.textContent = 'A opção de remoção só se aplica à próxima sincronização.';
+
+    var listHtml = '';
+    if (errors.length) {
+      listHtml += '<details class="admin-sync-details" open><summary>Erros <span>' + errors.length + '</span></summary><ul class="admin-sync-list">' +
+        errors.map(function (entry) {
+          return '<li class="is-error"><strong>' + esc(entry.nome || '—') + '</strong> <small>' +
+            esc(syncActionLabel(entry.action)) + ' · ' + esc(entry.error || 'Erro') + '</small></li>';
+        }).join('') + '</ul></details>';
+    }
+    if (successes.length) {
+      listHtml += '<details class="admin-sync-details"><summary>Operações concluídas <span>' + successes.length + '</span></summary><ul class="admin-sync-list">' +
+        successes.slice(0, 20).map(function (entry) {
+          return '<li><strong>' + esc(entry.nome || '—') + '</strong> <small>' + esc(syncActionLabel(entry.action)) + '</small></li>';
+        }).join('') +
+        (successes.length > 20 ? '<li class="admin-sync-more">e mais ' + (successes.length - 20) + '</li>' : '') +
+        '</ul></details>';
+    }
+    syncLists.innerHTML = listHtml;
+
+    if (result.errorCount) {
+      syncRun.disabled = false;
+      syncRun.textContent = 'Tentar novamente';
+    } else {
+      syncRun.disabled = true;
+      syncRun.textContent = 'Sincronizado';
+    }
+  }
+
+  async function refreshCatalogSyncPreview() {
+    if (syncBusy) return;
+    syncBusy = true;
+    syncRun.disabled = true;
+    clearError(syncError);
+    syncSummary.innerHTML = '<p class="admin-sync-loading">A ler js/produtos.js e o Supabase…</p>';
+    syncLists.innerHTML = '';
+
+    try {
+      var preview = await store.previewCatalogSync({ removeMissing: syncRemove.checked });
+      renderCatalogSyncPreview(preview);
+    } catch (error) {
+      syncPreview = null;
+      syncSummary.innerHTML = '';
+      showError(syncError, 'Não foi possível preparar a sincronização: ' + syncErrorMessage(error));
+    } finally {
+      syncBusy = false;
+    }
+  }
+
+  async function openCatalogSync() {
+    if (!currentUser) {
+      toast('Entra como administrador para sincronizar o catálogo.');
+      return;
+    }
+    if (!cloud || typeof store.previewCatalogSync !== 'function') {
+      toast('A sincronização está disponível apenas com o Supabase configurado.');
+      return;
+    }
+    if (!Array.isArray(window.GC_PRODUTOS) || !window.GC_PRODUTOS.length) {
+      toast('js/produtos.js não está carregado.');
+      return;
+    }
+
+    syncRemove.checked = false;
+    syncPreview = null;
+    clearError(syncError);
+    syncSource.textContent = '';
+    syncSummary.innerHTML = '<p class="admin-sync-loading">A preparar a pré-visualização…</p>';
+    syncLists.innerHTML = '';
+    syncRemoveHint.textContent = 'Desligado por defeito. Os produtos fora do ficheiro são mantidos.';
+    syncRun.disabled = true;
+    syncRun.textContent = 'Sincronizar agora';
+    syncModal.hidden = false;
+    document.body.classList.add('admin-modal-open');
+    await refreshCatalogSyncPreview();
+  }
+
+  function closeCatalogSync() {
+    if (syncBusy) return;
+    syncModal.hidden = true;
+    syncPreview = null;
+    if (modal.hidden) document.body.classList.remove('admin-modal-open');
+  }
+
+  async function runCatalogSync() {
+    if (syncBusy) return;
+
+    if (!syncPreview) {
+      await refreshCatalogSyncPreview();
+      return;
+    }
+
+    var removeMissing = syncRemove.checked;
+    if (removeMissing && syncPreview.counts.remove) {
+      var ok = window.confirm(
+        'Vais remover ' + syncPreview.counts.remove +
+        ' produto(s) do Supabase que não estão em js/produtos.js. Esta ação não pode ser anulada. Continuar?'
+      );
+      if (!ok) return;
+    }
+
+    syncBusy = true;
+    syncRun.disabled = true;
+    syncRun.textContent = 'A sincronizar…';
+    clearError(syncError);
+
+    try {
+      var result = await store.syncCatalog({ removeMissing: removeMissing });
+      renderCatalogSyncResult(result);
+      renderProducts();
+      renderNovelties();
+      renderOverview();
+      toast(result.errorCount ? 'Sincronização concluída com erros.' : 'Catálogo sincronizado.');
+    } catch (error) {
+      showError(syncError, 'Não foi possível sincronizar: ' + syncErrorMessage(error));
+      syncRun.disabled = false;
+      syncRun.textContent = 'Tentar novamente';
+    } finally {
+      syncBusy = false;
+    }
+  }
+
+  $$('[data-action="sync-catalog"]').forEach(function (button) {
+    button.addEventListener('click', openCatalogSync);
+  });
+
+  $('#catalogSyncClose').addEventListener('click', closeCatalogSync);
+  $('#catalogSyncCancel').addEventListener('click', closeCatalogSync);
+  syncRun.addEventListener('click', runCatalogSync);
+  syncRemove.addEventListener('change', function () {
+    if (syncBusy || !syncPreview) return;
+    refreshCatalogSyncPreview();
+  });
+  syncModal.addEventListener('click', function (e) {
+    if (e.target === syncModal) closeCatalogSync();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !syncModal.hidden) closeCatalogSync();
   });
 
   /* ─── ARRANQUE ─────────────────────────────────────────── */
