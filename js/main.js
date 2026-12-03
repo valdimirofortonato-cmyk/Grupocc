@@ -379,7 +379,7 @@ if (grid) {
       }
       return (
         '<article class="product-card' + (soldOut ? ' is-soldout' : '') + '" data-id="' + p.id + '" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ver detalhes de ' + p.name + (soldOut ? ' (esgotado)' : '') + '">' +
-          '<div class="product-visual">' + badge + ((p.image || p.art || p.cat === 'samsung') ? deviceArt(p.cat, p.image, p.art) : (ICONS[p.cat] || '')) + '</div>' +
+          '<div class="product-visual">' + badge + ((p.image || p.art || p.cat === 'samsung') ? deviceArt(p.cat, p.image, p.art, p.name) : (ICONS[p.cat] || '')) + '</div>' +
           '<div class="product-body">' +
             '<span class="product-cat">' + (CAT_LABEL[p.cat] || p.cat) + '</span>' +
             '<h3 class="product-name">' + p.name + '</h3>' +
@@ -522,14 +522,16 @@ function jerseyArt(variant) {
     + '</svg>';
 }
 
-function deviceArt(cat, image, variant) {
+function deviceArt(cat, image, variant, alt) {
+  var altText = alt || ({ iphones: 'iPhone', samsung: 'Samsung Galaxy', macbooks: 'MacBook', airpods: 'AirPods', acessorios: 'Acessório Apple', team: 'Camisola de clube' }[cat] || 'Produto Grupo CC');
+  var altAttr = String(altText).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   if (image) {
-    return '<img class="device-img product-photo" src="' + image + '" alt="" loading="lazy" />';
+    return '<img class="device-img product-photo" src="' + image + '" alt="' + altAttr + '" loading="lazy" />';
   }
   if (cat === 'team') return jerseyArt(variant);
   var id = 'g' + (artSeq++);
   if (cat === 'iphones') {
-    return '<img class="device-img" src="assets/iphone-17-pro-max-blue.png" alt="" width="180" height="511" loading="lazy" />';
+    return '<img class="device-img" src="assets/iphone-17-pro-max-blue.png" alt="' + altAttr + '" width="180" height="511" loading="lazy" />';
   }
   if (cat === 'samsung') {
     /* Placeholder provisório até haver fotos reais dos Galaxy. */
@@ -679,7 +681,7 @@ function openProductModal(p) {
   }
   pdPrice.innerHTML = priceCapsHtml || p.price;
 
-  pdArt.innerHTML = deviceArt(p.cat, p.image, p.art);
+  pdArt.innerHTML = deviceArt(p.cat, p.image, p.art, p.name);
   pdFeatures.innerHTML = productFeatures(p).map(function (feature) {
     return '<li><span class="pd-check">' + pdCheckSvg + '</span><span>' + feature + '</span></li>';
   }).join('');
@@ -933,7 +935,7 @@ function initExploreCarousels() {
           : '<span class="badge badge-usado">Usado</span>');
       return (
         '<article class="cf-card' + (soldOut ? ' is-soldout' : '') + '" data-index="' + i + '" data-soldout="' + (soldOut ? 'true' : 'false') + '" aria-label="' + p.name + ' — ' + (soldOut ? 'Esgotado' : p.price) + '">'
-          + '<span class="cf-visual">' + badge + deviceArt(meta.key, p.image, p.art)
+          + '<span class="cf-visual">' + badge + deviceArt(meta.key, p.image, p.art, p.name)
             + '<span class="cf-visual-name">' + p.name + '</span>'
           + '</span>'
           + '<span class="cf-info">'
@@ -1117,9 +1119,10 @@ function initExploreCarousels() {
    ══════════════════════════════════════════════════════ */
 function noveltyArt(item) {
   if (item.image) {
-    return '<img src="' + item.image + '" alt="" width="735" height="860" loading="lazy" />';
+    var altAttr = String(item.name || 'Produto Grupo CC').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return '<img src="' + item.image + '" alt="' + altAttr + '" width="735" height="860" loading="lazy" />';
   }
-  return deviceArt(item.cat, null, item.art);
+  return deviceArt(item.cat, null, item.art, item.name);
 }
 
 function initNoveltiesCarousel() {

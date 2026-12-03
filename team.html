@@ -1,10 +1,23 @@
 <!DOCTYPE html>
-<html lang="pt" data-theme="light">
+<html lang="pt-AO" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Team | Grupo CC — Camisolas de Clube e Personalizações</title>
-  <meta name="description" content="Representa o Teu Team na Grupo CC: camisolas de clube, personalizações, kits infantis, entregas, parcerias, demonstrações e consulta de tamanhos." />
+  <title>Camisolas de Clube em Luanda | Representa o Teu Team — Grupo CC</title>
+  <meta name="description" content="Camisolas de clubes e seleções em Luanda, com personalização de nome e número, kits infantis e entrega em Angola. Representa o Teu Team com a Grupo CC." />
+  <link rel="canonical" href="https://grupo-cc.vercel.app/team.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Grupo CC" />
+  <meta property="og:title" content="Camisolas de Clube em Luanda | Representa o Teu Team — Grupo CC" />
+  <meta property="og:description" content="Camisolas de clubes e seleções em Luanda, com personalização de nome e número, kits infantis e entrega em Angola." />
+  <meta property="og:image" content="https://grupo-cc.vercel.app/assets/team-logo.jpg" />
+  <meta property="og:image:alt" content="Logótipo Representa o Teu Team — camisolas de clube em Luanda" />
+  <meta property="og:url" content="https://grupo-cc.vercel.app/team.html" />
+  <meta property="og:locale" content="pt_AO" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Camisolas de Clube em Luanda | Representa o Teu Team — Grupo CC" />
+  <meta name="twitter:description" content="Camisolas de clubes e seleções em Luanda, com personalização de nome e número, kits infantis e entrega em Angola." />
+  <meta name="twitter:image" content="https://grupo-cc.vercel.app/assets/team-logo.jpg" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,7 +38,7 @@
   <!-- ══════════ CABEÇALHO FIXO ══════════ -->
   <div class="site-header">
     <div class="topbar">
-      <span>Envio gratuito em Portugal</span>
+      <span>Entrega em Luanda e envio para todo o país</span>
       <span class="topbar-center">Até 10% em produtos selecionados — por tempo limitado</span>
       <span class="topbar-right"><a href="index.html#contactos">Contactos</a><a href="https://www.instagram.com/grupo_cc_oficial/" target="_blank" rel="noopener noreferrer">Instagram</a></span>
     </div>
@@ -252,7 +265,7 @@
         </ul>
       </nav>
     </div>
-    <div class="footer-bar"><div class="container"><span>© <span id="year">2026</span> Grupo CC. Todos os direitos reservados.</span><span>Feito com dedicação em Portugal</span></div></div>
+    <div class="footer-bar"><div class="container"><span>© <span id="year">2026</span> Grupo CC. Todos os direitos reservados.</span><span>Feito com dedicação em Angola</span></div></div>
   </footer>
 
   <!-- ══════════ DETALHE DO PRODUTO ══════════ -->
@@ -323,7 +336,7 @@
             ? '<span class="badge badge-esgotado">Esgotado</span>'
             : '<span class="badge badge-novo">Novo</span>';
           return '<article class="product-card team-card' + (soldOut ? ' is-soldout' : '') + '" data-id="' + p.id + '" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ver detalhes de ' + p.name + '">'
-            + '<div class="product-visual">' + badge + deviceArt('team', p.image, p.art) + '</div>'
+            + '<div class="product-visual">' + badge + deviceArt('team', p.image, p.art, p.name) + '</div>'
             + '<div class="product-body">'
               + '<span class="product-cat">Camisola</span>'
               + '<h3 class="product-name">' + p.name + '</h3>'
